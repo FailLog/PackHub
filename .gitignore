@@ -1,0 +1,32 @@
+# Dependencies and generated output
+node_modules/
+release*/
+dist/
+.build-cache/
+build/icon.ico
+ui/fluent.js
+*.log
+*.tsbuildinfo
+
+# Test and machine-local artifacts
+tests/.tmp*/
+tests/.tmp*
+local-artifacts/
+.workbuddy/
+.vscode/
+.idea/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Private presets, credentials, and local environment
+electron/private-presets.local.json
+*.local.json
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+*.credentials

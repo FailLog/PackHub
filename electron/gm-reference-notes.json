@@ -1,0 +1,899 @@
+[
+  {
+    "name": "GiveWeapon",
+    "desc": "更换武器",
+    "参数": "武器Id(DefaultWeapon)",
+    "备注": "把当前手持武器换成指定武器，调试武器外观和手感时用。参数填武器 ID。"
+  },
+  {
+    "name": "GiveWeapon",
+    "desc": "切换武器皮肤",
+    "参数": "皮肤Id(WeaponSkin)",
+    "备注": "把当前武器换成指定皮肤外观，不影响武器数值。参数填武器皮肤 ID。"
+  },
+  {
+    "name": "ChangeRole",
+    "desc": "更换角色",
+    "参数": "角色Id(Role)",
+    "备注": "把当前操控角色替换为指定角色，用于快速切角色验证。参数填角色 ID。"
+  },
+  {
+    "name": "SetCharacterSkinID",
+    "desc": "切换角色皮肤",
+    "参数": "皮肤Id(RoleSkin)",
+    "备注": "给当前角色换上指定皮肤，不影响角色属性。参数填角色皮肤 ID。"
+  },
+  {
+    "name": "AddGrowthPoint",
+    "desc": "增加成长点数",
+    "参数": "数量",
+    "备注": "给角色增加局内成长点，用于测试成长树加点。参数填增加的点数。"
+  },
+  {
+    "name": "FullGrowthLevel",
+    "desc": "成长满级",
+    "参数": "",
+    "备注": "把局内成长直接拉满，省去逐级加点，直接验证满级形态表现。"
+  },
+  {
+    "name": "SwitchArousal",
+    "desc": "切换觉醒2和3",
+    "参数": "",
+    "备注": "在觉醒 2 和觉醒 3 之间来回切换，用于对比两段觉醒效果。"
+  },
+  {
+    "name": "SetUltimateChargeCount",
+    "desc": "设置绝招点数",
+    "参数": "绝招点数",
+    "备注": "把绝招充能设为指定点数，用于快速验证大招释放。参数填绝招点数。"
+  },
+  {
+    "name": "AddSkillQFullPoints",
+    "desc": "设置Q技能满点",
+    "参数": "",
+    "备注": "把 Q 技能充能直接补满，方便反复释放测试。"
+  },
+  {
+    "name": "AddSkillEFullPoints",
+    "desc": "设置C技能满点",
+    "参数": "",
+    "备注": "把 C 技能充能直接补满，方便反复释放测试。"
+  },
+  {
+    "name": "ToggleIgnoreAbilitySystemCooldowns",
+    "desc": "是否忽略使用技能冷却时间",
+    "参数": "",
+    "备注": "开关技能冷却忽略：开启后技能不受冷却限制，可连续释放，适合高频测试。"
+  },
+  {
+    "name": "ToggleIgnoreAbilitySystemCosts",
+    "desc": "是否忽略使用技能消耗",
+    "参数": "",
+    "备注": "开关技能消耗忽略：开启后释放技能不扣资源，方便反复验证。"
+  },
+  {
+    "name": "SetCharacterHealth",
+    "desc": "设置角色血量",
+    "参数": "当前值、最大值",
+    "备注": "把角色血量设成指定值，可填当前值和最大值，用于构造残血等场景。"
+  },
+  {
+    "name": "SetCharacterArmor",
+    "desc": "设置角色护甲",
+    "参数": "当前值、最大值",
+    "备注": "把角色护甲设成指定值，可填当前值和最大值，用于验证护甲机制。"
+  },
+  {
+    "name": "SetPlayerName",
+    "desc": "设置玩家名字",
+    "参数": "名字",
+    "备注": "改掉当前玩家显示名，验证名字长度、特殊字符等显示问题。参数填名字。"
+  },
+  {
+    "name": "SevereInjured",
+    "desc": "濒死",
+    "参数": "",
+    "备注": "让角色立刻进入濒死状态，用于验证濒死、倒地、救援流程。"
+  },
+  {
+    "name": "DamageSelf",
+    "desc": "自伤",
+    "参数": "数值",
+    "备注": "对自己造成指定数值伤害，用于快速掉血或触发受击反馈。参数填伤害值。"
+  },
+  {
+    "name": "Recover",
+    "desc": "濒死恢复",
+    "参数": "",
+    "备注": "把处于濒死状态的角色恢复过来，验证救援或自恢复表现。"
+  },
+  {
+    "name": "Suicide",
+    "desc": "自杀",
+    "参数": "",
+    "备注": "让角色直接死亡，快速触发死亡、观战、击杀结算等流程。"
+  },
+  {
+    "name": "DisplayGrowthInfo",
+    "desc": "打印枪械属性",
+    "参数": "",
+    "备注": "在屏幕打印当前枪械的成长属性数值，用于核对数值配置。"
+  },
+  {
+    "name": "SetSparNum",
+    "desc": "设置晶体数量",
+    "参数": "数量",
+    "备注": "把角色携带的晶体数量设为指定值，验证晶体相关玩法。参数填数量。"
+  },
+  {
+    "name": "ShowDebug PlayerState",
+    "desc": "显示角色状态",
+    "参数": "",
+    "备注": "在屏幕显示角色当前的详细状态信息，排查状态异常时用。"
+  },
+  {
+    "name": "Cy.EnableADSMotion",
+    "desc": "开镜时是否需要呼吸动态",
+    "参数": "开启:1，关闭:0",
+    "备注": "开关开镜时的呼吸晃动效果，用于对比手感。参数 1 开启、0 关闭。"
+  },
+  {
+    "name": "RandomAllSkin",
+    "desc": "随机所有角色和主武器皮肤",
+    "参数": "",
+    "备注": "一键给所有角色和主武器随机换皮，快速看整体观感。"
+  },
+  {
+    "name": "ToggleGhostMode",
+    "desc": "幽灵模式",
+    "参数": "模式Id、移动速度",
+    "备注": "开启幽灵模式让角色可穿墙自由移动，方便跑图查看点位。可填模式 ID 和移动速度。"
+  },
+  {
+    "name": "DisplayMuzzlePosition",
+    "desc": "显示枪口位置",
+    "参数": "",
+    "备注": "在屏幕标出枪口位置，用于校对枪口特效与弹道对齐。"
+  },
+  {
+    "name": "DisplayDistToSummon",
+    "desc": "打印角色与召唤物之间的距离",
+    "参数": "",
+    "备注": "打印角色与召唤物之间的距离，排查召唤物判定范围。"
+  },
+  {
+    "name": "DisplaySummonInfo",
+    "desc": "打印技能产物的状态和状态的持续时间",
+    "参数": "",
+    "备注": "打印技能产物（召唤物）的状态及持续时间，验证技能生命周期。"
+  },
+  {
+    "name": "DisplayForceMoveSpeed",
+    "desc": "打印角色被吸引速度",
+    "参数": "",
+    "备注": "打印角色被吸引或拉扯时的速度，验证位移类技能效果。"
+  },
+  {
+    "name": "TeleportToMarkPoint",
+    "desc": "传送到标点位置",
+    "参数": "",
+    "备注": "把角色直接传送到局内当前标点处，跑图验点位时最常用。"
+  },
+  {
+    "name": "net.MaxPlayersOverride",
+    "desc": "设置局内玩家数量",
+    "参数": "数量",
+    "备注": "临时改开局内玩家数上限，用于测试人数相关的匹配和表现。参数填数量。"
+  },
+  {
+    "name": "SimulatedMobileSetting",
+    "desc": "PC端应用MB端设置参数",
+    "参数": "",
+    "备注": "在 PC 端套用移动端的设置参数，用于对齐双端表现。"
+  },
+  {
+    "name": "Open 127.0.0.1:17777",
+    "desc": "编辑器重连",
+    "参数": "",
+    "备注": "重新连接本地编辑器进程，编辑器断连后用它恢复调试连接。"
+  },
+  {
+    "name": "FinishRound",
+    "desc": "结束当前回合",
+    "参数": "",
+    "备注": "立刻结束当前回合，快速推进到下一轮，省去等待。"
+  },
+  {
+    "name": "SetScore",
+    "desc": "设置本方得分",
+    "参数": "分数、队伍",
+    "备注": "直接修改本方得分，可指定队伍，用于构造比分场景。"
+  },
+  {
+    "name": "SetRemainingTime",
+    "desc": "设置当前回合剩余时间",
+    "参数": "剩余时间",
+    "备注": "把本回合倒计时改为指定秒数，用于压缩或延长对局时长。"
+  },
+  {
+    "name": "SetRemainingTimeZero",
+    "desc": "清空当前回合剩余时间",
+    "参数": "",
+    "备注": "把本回合剩余时间清零，即刻触发回合结束。"
+  },
+  {
+    "name": "SetAllCharacterAttributeValue",
+    "desc": "所有角色属性",
+    "参数": "属性(CharacterAttribute)、数值",
+    "备注": "批量设置所有角色的某项属性值，用于统一改数值做对比。"
+  },
+  {
+    "name": "LoadingMapDebug",
+    "desc": "打印loading信息",
+    "参数": "",
+    "备注": "在屏幕打印地图加载过程的调试信息，排查加载卡顿。"
+  },
+  {
+    "name": "OpenLoadingMap",
+    "desc": "连接loading地图",
+    "参数": "",
+    "备注": "直接连接指定的 loading 地图，用于验证加载流程。"
+  },
+  {
+    "name": "Say",
+    "desc": "",
+    "参数": "内容",
+    "备注": "在局内以系统身份发一条文字消息，用于验证聊天和提示展示。参数填内容。"
+  },
+  {
+    "name": "OpenLoadingMapSeamless",
+    "desc": "Seamless连接loading地图",
+    "参数": "",
+    "备注": "以无缝（Seamless）方式连接 loading 地图，验证无缝切换。"
+  },
+  {
+    "name": "FinishLSMatchBegin",
+    "desc": "跳过开场动画",
+    "参数": "",
+    "备注": "跳过对局开场动画，直接进入可操作状态，节省测试等待。"
+  },
+  {
+    "name": "SetAllowBots",
+    "desc": "允许bot，bot数量上限",
+    "参数": "bInAllowBots、InMaxBots",
+    "备注": "设置是否允许机器人加入以及机器人数上限。参数分别为开关和上限值。"
+  },
+  {
+    "name": "SetBotLevel",
+    "desc": "设置AI等级",
+    "参数": "DifficultyLevel、bIsBonusGame",
+    "备注": "设置当前对局 AI 的难度等级，并可标记是否为奖励局。"
+  },
+  {
+    "name": "SpawnBotWithParams",
+    "desc": "召唤指定阵营，路径，出生点AI",
+    "参数": "阵营、路径、路径、出生点",
+    "备注": "按指定阵营、路径和出生点召唤一个 AI，用于精确复现战斗场景。"
+  },
+  {
+    "name": "OpenLevelCmd",
+    "desc": "打开关卡",
+    "参数": "Cmd",
+    "备注": "通过命令直接打开指定关卡，用于跳关调试。参数填关卡命令。"
+  },
+  {
+    "name": "ServerTargetScore",
+    "desc": "设置团竟目标分数",
+    "参数": "分数",
+    "备注": "修改团竞模式的获胜目标分数，加快或拉长对局。"
+  },
+  {
+    "name": "EnterGameOver",
+    "desc": "选择获胜队伍进入结算",
+    "参数": "队伍Id",
+    "备注": "指定获胜队伍并直接进入结算界面，验证结算流程。参数填队伍 ID。"
+  },
+  {
+    "name": "DamageTarget",
+    "desc": "伤害指向目标",
+    "参数": "数值",
+    "备注": "对当前瞄准目标造成指定伤害，验证命中与伤害数值。"
+  },
+  {
+    "name": "AISetPlayerAILevel",
+    "desc": "设置指定玩家的AI等级",
+    "参数": "PlayerSerial、AILevel、AIStyle",
+    "备注": "按玩家序号设置该玩家使用的 AI 等级和风格。"
+  },
+  {
+    "name": "AISetTeamAILevel",
+    "desc": "设置指定队伍的AI等级",
+    "参数": "TeamID、AILevel、AIStyle",
+    "备注": "按队伍设置该队 AI 的等级和风格，构造不同难度对抗。"
+  },
+  {
+    "name": "ShowCharacterOnlyInSelectRolePage",
+    "desc": "选人界面中只显示角色",
+    "参数": "是:true 否:false",
+    "备注": "开关选人界面是否只显示角色（隐藏其他元素），用于截图或检查布局。"
+  },
+  {
+    "name": "DisplayMMRInfo",
+    "desc": "显示AI等级和隐藏分",
+    "参数": "",
+    "备注": "在屏幕显示 AI 等级和隐藏分（MMR），核对匹配分用这条。"
+  },
+  {
+    "name": "AIDisplayAllInfo",
+    "desc": "显示AI信息",
+    "参数": "",
+    "备注": "显示当前 AI 的完整调试信息（等级、行为等），排查 AI 表现异常。"
+  },
+  {
+    "name": "AIDisableAIAction",
+    "desc": "禁止超参数AI操作",
+    "参数": "禁止:1 允许:0",
+    "备注": "开关是否禁止 AI 的超参数操作，用于锁定 AI 行为做对照。参数 1 禁止、0 允许。"
+  },
+  {
+    "name": "ApplyMobileSensitivity",
+    "desc": "初始化Mobile灵敏度",
+    "参数": "",
+    "备注": "把移动端灵敏度重置为初始值，排查灵敏度配置问题。"
+  },
+  {
+    "name": "CalculateMmrWhenPlayerInactive",
+    "desc": "离线、挂机也计算隐藏分",
+    "参数": "",
+    "备注": "开启后玩家离线或挂机也参与隐藏分计算，验证 MMR 结算规则。"
+  },
+  {
+    "name": "SetHangUpDetectionDuration",
+    "desc": "设置当前玩家挂机触发时间",
+    "参数": "时长",
+    "备注": "修改判定玩家挂机的时长阈值，用于快速触发挂机检测。"
+  },
+  {
+    "name": "SetHostedEnable",
+    "desc": "设置当前玩家是否支持AI托管",
+    "参数": "是:1 否:0",
+    "备注": "设置当前玩家能否被 AI 托管，验证托管接管逻辑。"
+  },
+  {
+    "name": "SetHostedEnableForAll",
+    "desc": "设置所有玩家是否支持AI托管",
+    "参数": "是:1 否:0",
+    "备注": "批量设置所有玩家能否被 AI 托管，验证整体托管表现。"
+  },
+  {
+    "name": "SpawnBot",
+    "desc": "召唤AI",
+    "参数": "",
+    "备注": "直接召唤一个 AI 进入对局，快速凑人数做战斗测试。"
+  },
+  {
+    "name": "PickupSCLoot",
+    "desc": "生成物品到背包",
+    "参数": "物品Id(SECItem)、物品数量",
+    "备注": "把指定搜打撤物品按数量直接放进背包，跳过搜刮流程。"
+  },
+  {
+    "name": "SpawnSCLoot",
+    "desc": "原地生成物品",
+    "参数": "物品Id(SECItem)、物品数量",
+    "备注": "在角色当前位置生成指定搜打撤物品，方便就地拾取测试。"
+  },
+  {
+    "name": "GiveSCMoney",
+    "desc": "给钱",
+    "参数": "数量",
+    "备注": "直接给搜打撤模式增加指定数量的货币，省去刷钱。"
+  },
+  {
+    "name": "QuickEvacuate",
+    "desc": "快速撤离成功",
+    "参数": "",
+    "备注": "立刻完成撤离，验证撤离成功后的结算与奖励发放。"
+  },
+  {
+    "name": "ToggleDetectorDebug",
+    "desc": "查看怪物攻击范围",
+    "参数": "",
+    "备注": "显示怪物的攻击范围，用于校验怪物判定区域。"
+  },
+  {
+    "name": "LogServerTime",
+    "desc": "屏幕打印ServerTime",
+    "参数": "",
+    "备注": "在屏幕显示服务器时间，用于对齐时序和日志排查。"
+  },
+  {
+    "name": "gm_add_item",
+    "desc": "添加物品",
+    "参数": "道具Id(Item)、道具数量、永久:0 过期时间戳:>0",
+    "备注": "给账号直接发放指定道具，可设永久或过期时间戳，最常用的发道具指令。"
+  },
+  {
+    "name": "gm_del_item",
+    "desc": "删除物品",
+    "参数": "道具Id(Item)、道具数量",
+    "备注": "从账号背包扣除指定数量的道具，用于清理测试数据。"
+  },
+  {
+    "name": "gm_send_mail",
+    "desc": "发送邮件",
+    "参数": "src_id、tar_id、标题、内容",
+    "备注": "给指定玩家发送一封带标题和内容的邮件，验证邮件系统。"
+  },
+  {
+    "name": "gm_group_send_mail",
+    "desc": "群发邮件",
+    "参数": "part_id、标题、内容、attach",
+    "备注": "按分组批量发送邮件，可携带附件，验证群发与附件领取。"
+  },
+  {
+    "name": "gm_set_attribute",
+    "desc": "设置账号属性",
+    "参数": "属性Id(Attribute)、数值",
+    "备注": "直接修改账号某项属性的数值，验证属性生效逻辑。"
+  },
+  {
+    "name": "gm_add_weapon",
+    "desc": "添加一把武器",
+    "参数": "武器Id(Weapon)",
+    "备注": "给账号发放指定武器，验证武器解锁与装备。"
+  },
+  {
+    "name": "gm_set_talent",
+    "desc": "设置天赋",
+    "参数": "天赋Id(Attribute)、等级",
+    "备注": "把指定天赋设为指定等级，验证天赋效果与等级上限。"
+  },
+  {
+    "name": "gm_add_role",
+    "desc": "添加角色",
+    "参数": "角色Id(Role)、life_time",
+    "备注": "给账号解锁指定角色，可设有效期，验证角色解锁。"
+  },
+  {
+    "name": "gm_add_role_skin",
+    "desc": "添加皮肤",
+    "参数": "皮肤Id(RoleSkin)、life_time",
+    "备注": "给账号解锁指定角色皮肤，可设有效期，验证皮肤展示。"
+  },
+  {
+    "name": "gm_add_role_voice",
+    "desc": "添加语音",
+    "参数": "语音Id",
+    "备注": "给账号解锁指定角色语音，验证语音解锁与播放。"
+  },
+  {
+    "name": "gm_add_role_action",
+    "desc": "添加动作",
+    "参数": "动作Id",
+    "备注": "给账号解锁指定角色动作，用于验证休息室动作展示。"
+  },
+  {
+    "name": "gm_task_progress_update",
+    "desc": "更新任务进度",
+    "参数": "任务Id、行为Id、进度",
+    "备注": "把指定任务的某项行为进度直接改到目标值，快速验证任务领取。"
+  },
+  {
+    "name": "gm_add_role_data",
+    "desc": "添加所有角色相关数据",
+    "参数": "",
+    "备注": "一次性给账号补齐角色的全部关联数据，用于快速造一个全量账号。"
+  },
+  {
+    "name": "gm_add_leisure_score",
+    "desc": "添加挑战赛积分",
+    "参数": "挑战分数",
+    "备注": "给账号增加挑战赛积分，验证积分与段位变化。"
+  },
+  {
+    "name": "TestProfile",
+    "desc": "",
+    "参数": "",
+    "备注": "开启一次性能采样，用于抓取耗时数据定位性能问题。"
+  },
+  {
+    "name": "BeginProfile",
+    "desc": "",
+    "参数": "",
+    "备注": "开始记录性能采样，配合结束采样分析帧耗时。"
+  },
+  {
+    "name": "show Wireframe",
+    "desc": "切换线框显示",
+    "参数": "",
+    "备注": "在场景中切换线框模式，用于检查模型结构和遮挡。"
+  },
+  {
+    "name": "SvrCmd",
+    "desc": "执行server指令",
+    "参数": "Cmd",
+    "备注": "把指定命令转发到服务端执行，客户端跑不了的指令用它会中继。"
+  },
+  {
+    "name": "SetMyLocation",
+    "desc": "传送到指定 XYZ 坐标",
+    "参数格式": "\"X,Y,Z\"：一个带双引号的参数，三个坐标值用英文逗号分隔",
+    "输入示例": "svrcmd SetMyLocation \"112,123,111\"",
+    "前缀": "svrcmd",
+    "来源": "用户提供",
+    "备注": "将当前角色传送到指定坐标。此命令未收录于当前 GM_指令表.xlsm；请在对应游戏环境中确认权限和坐标效果。"
+  },
+  {
+    "name": "MultiSvrCmd",
+    "desc": "multicast执行指令",
+    "参数": "Cmd",
+    "备注": "以 multicast 方式把命令广播到多个服务端执行，适合多进程调试。"
+  },
+  {
+    "name": "ServerSlomo",
+    "desc": "动画慢速",
+    "参数": "倍率",
+    "备注": "调整全局时间倍率（Slomo），调小是慢动作、调大是加速，用于慢放观察动作细节。"
+  },
+  {
+    "name": "ClearLogScreenError",
+    "desc": "清除错误log",
+    "参数": "",
+    "备注": "清掉屏幕上残留的错误日志，避免干扰观察。"
+  },
+  {
+    "name": "ToggleLogScreenError",
+    "desc": "开关错误log",
+    "参数": "",
+    "备注": "开关是否在屏幕显示错误日志，排查报错时打开。"
+  },
+  {
+    "name": "EndPagePlaySequence",
+    "desc": "结算动画",
+    "参数": "角色(RoleSkin)、武器(WeaponSkin)、类型(SequenceType)",
+    "备注": "播放指定角色加武器的结算动画，可指定类型，用于验证结算表现。"
+  },
+  {
+    "name": "GroupPhotoPagePlaySequenceGM",
+    "desc": "结算合影动画",
+    "参数": "角色列表、武器列表、0:单数 1:双数 站位类型",
+    "备注": "播放结算合影动画，可配角色/武器列表和站位类型，验证合影构图。"
+  },
+  {
+    "name": "ShowMiniMapComponent",
+    "desc": "显示minimap",
+    "参数": "是:true 否:false",
+    "备注": "开关小地图组件显示，验证小地图布局与元素。"
+  },
+  {
+    "name": "CloseAllPage",
+    "desc": "关闭所有UI",
+    "参数": "",
+    "备注": "一键关掉当前打开的所有界面，回到干净画面便于截图或复现。"
+  },
+  {
+    "name": "OpenPage",
+    "desc": "开UI",
+    "参数": "PageName(UI)",
+    "备注": "打开指定名称的界面，用于直达目标页面调试。"
+  },
+  {
+    "name": "ClosePage",
+    "desc": "关UI",
+    "参数": "PageName(UI)",
+    "备注": "关闭指定名称的界面，用于清理界面栈。"
+  },
+  {
+    "name": "ToggleMobileHUD",
+    "desc": "切换各平台UI",
+    "参数": "",
+    "备注": "在移动端和 PC 端 HUD 之间切换，对比双端界面差异。"
+  },
+  {
+    "name": "Slate.HitTestGridDebugging",
+    "desc": "显示UI按键热区",
+    "参数": "是:true 否:false",
+    "备注": "显示 UI 的可点击热区，排查按钮点不到的问题。"
+  },
+  {
+    "name": "stat slate",
+    "desc": "",
+    "参数": "",
+    "备注": "打印 Slate（UI 框架）的统计信息，用于排查 UI 性能与渲染开销。"
+  },
+  {
+    "name": "Joystick.ShowDebugging",
+    "desc": "Mobile操控Debug",
+    "参数": "是:true 否:false",
+    "备注": "打开移动端摇杆的调试显示，排查触控操作异常。"
+  },
+  {
+    "name": "SlateDebugger.Start",
+    "desc": "",
+    "参数": "",
+    "备注": "启动 Slate UI 调试器，开始记录 UI 渲染与交互数据。"
+  },
+  {
+    "name": "SlateDebugger.Stop",
+    "desc": "",
+    "参数": "",
+    "备注": "停止 Slate UI 调试器并结束记录。"
+  },
+  {
+    "name": "SlateDebugger.CaptureStack",
+    "desc": "",
+    "参数": "",
+    "备注": "抓取一次 UI 调用栈快照，定位 UI 逻辑来源。"
+  },
+  {
+    "name": "SceneMapChangeIconStyle",
+    "desc": "小地图元素显示样式修改",
+    "参数": "",
+    "备注": "切换小地图上元素图标的显示样式，验证图标区分度。"
+  },
+  {
+    "name": "HideSelectRolePage",
+    "desc": "隐藏或者显示选人界面",
+    "参数": "",
+    "备注": "开关选人界面，用于直接进入对局或截取无 UI 画面。"
+  },
+  {
+    "name": "CustomRoomListDataRepeated",
+    "desc": "自定义房间列表数据是否重复显示",
+    "参数": "",
+    "备注": "开关自定义房间列表数据是否重复显示，复现列表重复问题。"
+  },
+  {
+    "name": "DisplayPanels",
+    "desc": "",
+    "参数": "",
+    "备注": "显示当前 UI 面板的层级列表，排查面板遮挡与层级错误。"
+  },
+  {
+    "name": "DisplayPages",
+    "desc": "",
+    "参数": "",
+    "备注": "显示当前已打开的页面列表，排查界面栈状态。"
+  },
+  {
+    "name": "DisplayMarkPointPosition",
+    "desc": "打印局内标点的坐标",
+    "参数": "",
+    "备注": "打印当前标点的 XYZ 坐标，配合 TeleportToMarkPoint 核对传送位置。"
+  },
+  {
+    "name": "lua ViewMgr:OpenPage(LuaGetWorld(), UIPageNameDefine.PufferResPage)",
+    "desc": "Puffer资源窗口",
+    "参数": "",
+    "备注": "打开 Puffer 资源窗口，查看资源加载与缓存状态。"
+  },
+  {
+    "name": "Cy.AimAssistDebugInfo.CheckPlayerInRange 2",
+    "desc": "辅助瞄准目标点",
+    "参数": "",
+    "备注": "显示辅助瞄准的候选目标点，验证辅助瞄准判定范围。"
+  },
+  {
+    "name": "Joystick.TestRotator 1 100 0 2.0f",
+    "desc": "Joystick滑屏调试",
+    "参数": "",
+    "备注": "模拟摇杆滑屏旋转，验证移动端视角操作灵敏度。"
+  },
+  {
+    "name": "EnableFlapFace",
+    "desc": "启用/关闭拍脸",
+    "参数": "开启:1，关闭:0",
+    "备注": "开关角色拍脸（面部特写）表现，验证镜头与面部动画。"
+  },
+  {
+    "name": "AkAudio.EnableShowEvent",
+    "desc": "显示播放的音效名称",
+    "参数": "仅日志:1，仅2D:2,全部:3, 关闭:0",
+    "备注": "在屏幕显示正在播放的音效事件名，排查音效缺失或错播。参数 1 仅日志、2 仅 2D、3 全部、0 关闭。"
+  },
+  {
+    "name": "AkAudio.DebugLibSync",
+    "desc": "开启口型调试相关功能",
+    "参数": "开启:1，关闭:0",
+    "备注": "开启口型同步调试，验证角色口型与语音对齐。"
+  },
+  {
+    "name": "AkAudio.ApartmentNormalLanguage",
+    "desc": "休息室取消语种屏蔽使用设置语言",
+    "参数": "开启:1，关闭:0",
+    "备注": "在休息室取消语种屏蔽，改用系统设置的语言播放语音。"
+  },
+  {
+    "name": "AkAudio.ToggleLanguage",
+    "desc": "强制切换当前语音为对应语种",
+    "参数": "中文:0,日语:1,英语:2",
+    "备注": "强行切换当前角色语音语种，验证多语言语音资源。参数 0 中文、1 日语、2 英语。"
+  },
+  {
+    "name": "AkAudio.DebugCharacterVoice",
+    "desc": "开启调试角色CV语音相关功能",
+    "参数": "开启:1，关闭:0",
+    "备注": "开启角色 CV 语音调试，排查语音触发条件。"
+  },
+  {
+    "name": "AkAudio.DebugFootstepMaterial",
+    "desc": "开启脚步声音调试功能",
+    "参数": "开启:1，关闭:0",
+    "备注": "开启脚步声调试，验证不同地面材质的脚步声。"
+  },
+  {
+    "name": "AkAudio.PlayAudio",
+    "desc": "播放指定名称的音效",
+    "参数": "Event名称",
+    "备注": "直接播放指定名称的音效事件，用于单独验证音频资源。"
+  },
+  {
+    "name": "AddCard",
+    "desc": "添加卡牌ID",
+    "参数": "卡牌Id、等级、数量",
+    "备注": "给玩家添加指定卡牌（含等级和数量），验证卡牌获取与生效。"
+  },
+  {
+    "name": "DisableAllScreenMessages",
+    "desc": "关闭打印提示",
+    "参数": "",
+    "备注": "关闭屏幕上所有打印提示，避免刷屏干扰观察。"
+  },
+  {
+    "name": "ShowHUD",
+    "desc": "显示隐藏准心和版本信息",
+    "参数": "",
+    "备注": "切换准心和版本信息的显示，用于截图或排查 HUD。"
+  },
+  {
+    "name": "ToggleDebugCamera",
+    "desc": "打开/关闭自由控制镜头",
+    "参数": "",
+    "备注": "开启自由镜头，脱离角色自由飞行观察，配合跑图验点位很好用。"
+  },
+  {
+    "name": "EnableOcclusion",
+    "desc": "关闭透视",
+    "参数": "开启:1，关闭:0",
+    "备注": "开关遮挡剔除（透视效果），验证物体遮挡与可见性。"
+  },
+  {
+    "name": "Cy.BlockUIOpen",
+    "desc": "屏蔽UI打开",
+    "参数": "开启:1，关闭:0",
+    "备注": "阻止 UI 自动弹出，避免操作时被界面打断。"
+  },
+  {
+    "name": "EnableTeamType",
+    "desc": "关闭/打开描边",
+    "参数": "开启:1，关闭:0",
+    "备注": "开关队友/敌人的描边效果，验证描边在不同场景下的表现。"
+  },
+  {
+    "name": "Slate.Switch.WidgetComponent",
+    "desc": "去除头顶信息",
+    "参数": "开启:1，关闭:0",
+    "备注": "开关角色头顶信息显示，用于截图或排查头顶挂件。"
+  },
+  {
+    "name": "fov 85",
+    "desc": "默认视角",
+    "参数": "",
+    "备注": "把相机视野切回默认视角（FOV 85），恢复常规观察。"
+  },
+  {
+    "name": "fov 60",
+    "desc": "拉近视角",
+    "参数": "",
+    "备注": "拉近相机视角（FOV 60），便于观察细节。"
+  },
+  {
+    "name": "fov 45",
+    "desc": "越肩视角",
+    "参数": "",
+    "备注": "切换为越肩视角（FOV 45），模拟射击时的镜头感。"
+  },
+  {
+    "name": "ClosePage ADS | ClosePage Wall2D | ClosePage Jump",
+    "desc": "屏蔽右下角操控按钮",
+    "参数": "",
+    "备注": "隐藏右下角的操控按钮（开镜、翻墙、跳跃），用于产出干净截图。"
+  },
+  {
+    "name": "SetEnableEliminatePlayer",
+    "desc": "是否淘汰失败角色",
+    "参数": "是:1 否:0",
+    "备注": "开关失败方角色是否被淘汰，验证淘汰规则与观战流程。"
+  },
+  {
+    "name": "HidePage NavigationPage | HidePage ChatPage | HidePage ApartmentPage",
+    "desc": "屏蔽大厅主界面",
+    "参数": "",
+    "备注": "隐藏大厅导航、聊天、休息室入口，用于大厅截图或纯界面测试。"
+  },
+  {
+    "name": "OpenPage NavigationPage | OpenPage ChatPage | OpenPage ApartmentPage",
+    "desc": "显示大厅主界面",
+    "参数": "",
+    "备注": "恢复显示大厅导航、聊天、休息室入口，回到完整大厅。"
+  },
+  {
+    "name": "ExecuteFrontendGuide",
+    "desc": "执行局外引导",
+    "参数": "任务ID",
+    "备注": "按任务 ID 触发局外引导流程，验证新手引导步骤。"
+  },
+  {
+    "name": "EnableFrequentlyRefreshPing",
+    "desc": "开启定时刷新ping",
+    "参数": "开启:1 关闭:0",
+    "备注": "开关 ping 的定时刷新，验证网络延迟显示是否及时。"
+  },
+  {
+    "name": "ShowPMInfo",
+    "desc": "隐藏版本信息",
+    "参数": "",
+    "备注": "隐藏版本号信息，用于对外截图或演示。"
+  },
+  {
+    "name": "ClosePage ADS | ClosePage Wall2D | ClosePage Jump | ClosePage RightFire | ClosePage Reload",
+    "desc": "隐藏右下方所有控制按钮",
+    "参数": "",
+    "备注": "一次隐藏右下方全部操作按钮，产出干净战斗画面。"
+  },
+  {
+    "name": "ClosePage SkillQ | ClosePage SkillX | ClosePage SkillE",
+    "desc": "隐藏所有技能栏按钮",
+    "参数": "",
+    "备注": "隐藏 Q/X/E 技能栏按钮，用于技能 UI 截图对比。"
+  },
+  {
+    "name": "ClosePage LeftFire",
+    "desc": "隐藏左开火",
+    "参数": "",
+    "备注": "隐藏左侧开火按钮，用于移动端 UI 清理。"
+  },
+  {
+    "name": "ClosePage CharacterHealth | ClosePage PrimaryWeapon | ClosePage SecondWeapon",
+    "desc": "隐藏角色血条和武器栏",
+    "参数": "",
+    "备注": "隐藏角色血条和武器栏，用于产出纯净画面。"
+  },
+  {
+    "name": "ClosePage Setting | ClosePage Chat | ClosePage MapSceneWidget | ClosePage Voice",
+    "desc": "隐藏小地图区域所有按钮",
+    "参数": "",
+    "备注": "隐藏小地图区域内所有按钮，用于地图 UI 截图。"
+  },
+  {
+    "name": "TestAddSCGiftQuest",
+    "desc": "添加SC天赋卡牌",
+    "参数": "卡牌Id、等级、倍率",
+    "备注": "给玩家添加搜打撤天赋卡牌，可设等级和倍率，验证天赋效果。"
+  },
+  {
+    "name": "TestDelSCGiftQuest",
+    "desc": "移除SC天赋卡牌",
+    "参数": "卡牌Id",
+    "备注": "移除指定搜打撤天赋卡牌，验证移除与失效逻辑。"
+  },
+  {
+    "name": "ShowSCItemUUID",
+    "desc": "展示SC物品UUID",
+    "参数": "是:1 否:0",
+    "备注": "在屏幕显示搜打撤物品的 UUID，用于定位具体物品实例。"
+  },
+  {
+    "name": "TestQuerySCGiftQuest",
+    "desc": "显示已激活的SC天赋卡牌",
+    "参数": "显示时长(别关闭Screen)",
+    "备注": "列出当前已激活的搜打撤天赋卡牌，核对天赋组合。"
+  },
+  {
+    "name": "TestPickupSCLoots",
+    "desc": "搜打撤发默认装备",
+    "参数": "",
+    "备注": "一键发一套搜打撤默认装备，快速进入可用状态。"
+  }
+]

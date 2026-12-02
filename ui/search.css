@@ -1,0 +1,59 @@
+.main.page-search{padding:0;overflow:hidden}
+.config-search{display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:42px 48px 0}
+.config-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:16px}
+.config-heading h1{margin:0;color:var(--ink);font-size:22px}
+.config-heading p{margin:7px 0 0;color:var(--muted);font-size:12px}
+.config-source{display:flex;align-items:end;gap:18px;min-width:0;margin:14px 0}
+.config-source label{display:grid;gap:7px;min-width:250px;color:var(--muted);font-size:12px}
+.config-source select{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface,#fff);color:var(--ink);font:inherit;font-size:13px}
+.config-source small{overflow:hidden;padding-bottom:9px;color:var(--muted);text-overflow:ellipsis;white-space:nowrap}
+.config-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 15px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.config-tab{flex:none;padding:9px 13px;border:1px solid transparent;border-radius:6px;background:var(--surface-alt,#edf0f4);color:var(--ink);cursor:pointer;font-size:12px}
+.config-tab.active{border-color:#3d96f5;background:#439cf7;color:#fff;font-weight:700}
+.config-search-tools{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin:16px 0;color:var(--muted);font-size:12px}
+.config-search-tools label{display:flex;align-items:center;gap:10px;width:min(430px,100%);min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface,#fff)}
+.config-search-tools svg{width:17px;height:17px}
+.config-search-tools input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:13px}
+.config-search-tools label:focus-within{outline:2px solid #439cf7;outline-offset:1px}
+.config-results{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 24px 0;scrollbar-width:thin}
+.config-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:12px;align-items:stretch}
+.config-card{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#fff);box-shadow:0 2px 6px #14213a0a}
+.config-card-head{display:flex;align-items:start;justify-content:space-between;gap:10px;min-height:25px}
+.config-card-head strong{min-width:0;overflow-wrap:anywhere;color:var(--ink);font-size:14px}
+.config-card-id{display:flex;align-items:center;gap:5px;min-width:0;max-width:58%}
+.config-card-id small{color:var(--muted);font-size:11px}
+.config-card-id .config-id-copy{max-width:100%}
+.config-card-body{display:grid;align-content:start;gap:7px;margin-top:10px;padding-top:11px;border-top:1px solid var(--line)}
+.config-field{display:grid;grid-template-columns:minmax(95px,38%) minmax(0,1fr);gap:8px;font-size:12px;line-height:1.5}
+.config-field>span:first-child{color:var(--muted);overflow-wrap:anywhere}
+.config-field>span:last-child{color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.config-copy,.config-value-copy,.gm-example-copy{cursor:pointer;font:inherit}
+.config-value-copy{justify-self:start;min-width:0;padding:0;border:0;background:transparent;color:var(--ink);text-align:left;overflow-wrap:anywhere}
+.config-value-copy:hover{color:#268d3a;text-decoration:underline}
+.config-copy{max-width:58%;overflow:hidden;flex:none;padding:4px 8px;border:0;border-radius:4px;background:#edf7e9;color:#369a38;text-overflow:ellipsis;white-space:nowrap;font-family:Consolas,'Cascadia Code',monospace;font-size:12px}
+.config-copy:hover{background:#dbefd5;color:#247d2a}
+.config-copy:focus-visible,.config-value-copy:focus-visible,.gm-example-copy:focus-visible{outline:2px solid #439cf7;outline-offset:2px}
+.gm-card{display:flex;flex-direction:column}
+.gm-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:25px}
+.gm-card-top h2{min-width:0;margin:1px 0 0;overflow-wrap:anywhere;color:var(--ink);font-size:14px;line-height:1.4}
+.gm-command-copy{max-width:55%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+.gm-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
+.config-gm-type,.gm-source{display:inline-block;padding:2px 6px;border-radius:3px;background:#fff4e7;color:#c57514;font-size:11px}
+.config-gm-type.client{background:#eaf6e6;color:#328e36}
+.gm-source{background:var(--surface-alt,#f2f4f6);color:var(--muted)}
+.gm-card .config-card-body{flex:1;min-height:74px}
+.gm-detail,.gm-note{margin-top:10px}
+.gm-detail>span,.gm-note>span{color:var(--muted);font-size:11px}
+.gm-detail p,.gm-note p{margin:4px 0 0;color:var(--ink);font-size:12px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.gm-note{padding-top:10px;border-top:1px solid var(--line)}
+.gm-example-copy{display:block;width:100%;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface-alt,#f6f8fb);color:var(--ink);text-align:left;font-family:Consolas,'Cascadia Code',monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.gm-example-copy:hover{border-color:#93c9a0;background:#edf7e9}
+.config-pages{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px;color:var(--muted);font-size:12px}
+.config-empty,.config-error{padding:40px 18px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center;font-size:13px}
+.config-error{border-color:#e8b8a7;background:#fff4ef;color:#a4391f}
+body[data-theme=dark] .config-tab.active{border-color:#4599f0;background:#2679ce;color:#fff}
+body[data-theme=dark] .config-copy{background:#233c30;color:#a3d5b5}
+body[data-theme=dark] .config-gm-type{background:#423728;color:#f3c282}
+body[data-theme=dark] .config-gm-type.client{background:#233c30;color:#a3d5b5}
+body[data-theme=dark] .config-error{background:#3b2825;color:#ffb5a4}
+@media(max-width:700px){.config-search{padding:38px 31px 0}.config-heading,.config-source,.config-search-tools{flex-wrap:wrap}.config-source label{width:100%}.config-source small{width:100%}}

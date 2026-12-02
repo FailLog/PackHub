@@ -1,0 +1,27 @@
+{
+  "clientBuilds": [
+    ["主干", "Dev", "https://svn.example.com/D1Build/Trunk/BuildVersion/Development/WindowsNoEditor"],
+    ["发布", "Shipping", "https://svn.example.com/D1Build/Branches/BuildVersion/Dist/Shipping/WindowsNoEditor"],
+    ["预发布", "Dev", "https://svn.example.com/D1Build/Branches/BuildVersion/PreDist/Development/WindowsNoEditor"]
+  ],
+  "overseasClientBuilds": [
+    ["海外", "Shipping", "https://svn.example.com/D1Build/Branches/BuildVersion/International/Dist_I18N/Shipping/WindowsNoEditor"],
+    ["海外", "Dev", "https://svn.example.com/D1Build/Branches/BuildVersion/International/Trunk_I18N/Development/WindowsNoEditor"]
+  ],
+  "resourceBuilds": [
+    ["主干", "server", "战斗服", "https://svn.example.com/resources/battle"],
+    ["主干", "config", "配置表", "https://svn.example.com/resources/config"]
+  ],
+  "overseasResourceBuilds": [
+    ["海外", "server", "战斗服", "https://svn.example.com/resources/overseas-battle"]
+  ],
+  "serverPresets": [
+    { "id": "cn-advance", "region": "cn", "name": "测试国服", "address": "192.0.2.10:11001", "version": "0.0.0.0" },
+    { "id": "overseas-experience", "region": "overseas", "name": "测试海外", "address": "192.0.2.11:11001", "version": "0.0.0.0" }
+  ],
+  "launcherPresets": [
+    { "name": "国服", "region": "cn", "launcherExe": "D:/Example/CalabiYau/CalabiYau.exe", "officialGamePath": "D:/Example/CalabiYau/Game" },
+    { "name": "海外", "region": "overseas", "launcherExe": "D:/Example/Strinova/Strinova.exe", "officialGamePath": "D:/Example/Strinova/Game" },
+    { "name": "体验服", "region": "cn", "launcherExe": "D:/Example/Preview/CalabiYau.exe", "officialGamePath": "D:/Example/Preview/Game" }
+  ]
+}

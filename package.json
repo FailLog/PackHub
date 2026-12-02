@@ -1,0 +1,47 @@
+{
+  "name": "package-launcher-demo",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local SVN package launcher demo",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:ui": "node scripts/build-ui.cjs",
+    "check": "npm run build:ui && node --check electron/main.cjs && node --check electron/config-search.cjs && node --check electron/auto-update.cjs && node --check electron/download-queue.cjs && node --check electron/lightweight-sync.cjs && node --check electron/lightweight-transfer.cjs && node --check electron/preload.cjs && node --check electron/process-control.cjs && node --check electron/launcher-config.cjs && node --check electron/launcher-presets.cjs && node --check electron/launcher-process.cjs && node --check electron/server-presets.cjs && node --check electron/launch-plan.cjs && node --check electron/package-catalog.cjs && node --check electron/package-scan.cjs && node --check ui/app.js && node --check ui/search.js && node --test tests/*.test.cjs",
+    "pack": "npm run build:ui && node scripts/make-icon.cjs && electron-builder --win --dir --x64 && node scripts/clean-release.cjs"
+  },
+  "dependencies": {
+    "sax": "^1.6.1"
+  },
+  "devDependencies": {
+    "@fluentui/tokens": "^1.0.0-alpha.24",
+    "@fluentui/web-components": "^3.2.1",
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.28.2"
+  },
+  "build": {
+    "appId": "local.package.launcher.demo",
+    "productName": "包管理 Demo",
+    "electronDist": "node_modules/electron/dist",
+    "asar": true,
+    "asarUnpack": [
+      "electron/*.ps1"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "!electron/private-presets.local.json",
+      "ui/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signExecutable": false,
+      "requestedExecutionLevel": "asInvoker"
+    }
+  }
+}
