@@ -39,6 +39,29 @@ test('explains a persistently locked package file and preserves the existing ver
   } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
 
+test('a new quick sync leaves another run’s partial download untouched', async () => {
+  const root = await fs.mkdtemp(path.join(__dirname, '.tmp-concurrent-stage-'));
+  try {
+    const repository = path.join(root, 'repository');
+    const source = path.join(root, 'source');
+    const target = path.join(root, 'package');
+    const downloads = path.join(target, '.WindowsNoEditorSync', 'downloads');
+    const partial = path.join(downloads, '4451d906-21f6-449b-8f90-86da08c72155.part');
+    await fs.mkdir(source);
+    await fs.writeFile(path.join(source, 'game.dat'), 'revision one');
+    run(svnadmin, ['create', repository]);
+    const url = `${pathToFileURL(repository).href}/trunk`;
+    run(svn, ['import', source, url, '-m', 'initial', '--non-interactive']);
+    await fs.mkdir(downloads, { recursive: true });
+    await fs.writeFile(partial, 'another active download');
+
+    const result = await syncLightweight({ svnPath: svn, url, folder: target });
+    assert.equal(result.downloaded, 1);
+    assert.equal(await fs.readFile(partial, 'utf8'), 'another active download');
+    assert.deepEqual(await fs.readdir(downloads), [path.basename(partial)]);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
 const svn = process.env.SVN_EXE || 'C:\\Program Files\\TortoiseSVN\\bin\\svn.exe';
 const svnadmin = path.join(path.dirname(svn), 'svnadmin.exe');
 const run = (command, args) => execFileSync(command, args, { encoding: 'utf8', windowsHide: true });

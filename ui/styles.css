@@ -113,6 +113,8 @@ body{height:100%;min-height:0;overflow:hidden}
 .queued-task.dragging{opacity:.55}.queued-task.drop-target{border-color:#c94822;box-shadow:0 0 0 2px #c9482233}
 .queued-task.selected{border-color:#c94822;background:#fff4ee;box-shadow:0 0 0 2px #c9482218}
 .queue-tier{flex:none;padding:3px 8px;border-radius:99px;background:#eef1f5;color:#6b7684;font-size:11px}
+.update-priority{display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;background:#fff0e8;color:#b84624;font-size:11px;font-weight:700;white-space:nowrap}
+body[data-theme=dark] .update-priority{background:#45352d;color:#ffb18f}
 body[data-theme=dark] .queue-tier{background:#3b3f47;color:#c9cfda}
 .queue-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;height:30px;min-height:30px;padding:0 12px;border:1px solid #e3d6d9;border-radius:6px;background:#fff;color:#493a40;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}
 .queue-btn:hover{border-color:#d4acb4;background:#fff7f8}
@@ -259,7 +261,9 @@ fluent-button.fluent-action.danger{color:#a72d40;border-color:#e4c9d0}
 .instance-state.stopping{color:#aa5c23}.instance-state.stopping i{background:#c97f33}
 .instance-actions fluent-button.fluent-action{min-width:88px;height:36px;font-size:13px}
 .instance-empty{padding:38px 24px;color:#7c8795;font-size:14px;text-align:center}
-.pull-mode-badge{flex:none;padding:4px 8px;border:1px solid #e4e7eb;border-radius:7px;background:#f7f8fa;color:#667385;font-size:11px;font-weight:700;white-space:nowrap}
+.pull-mode-badge,.package-region{display:inline-flex;align-items:center;flex:none;padding:4px 8px;border:1px solid #e4e7eb;border-radius:7px;background:#f7f8fa;color:#667385;font-size:11px;font-weight:700;white-space:nowrap}
+.package-region.cn,.manage-title>.package-region.cn{border-color:#d4e5ee;background:#f0f8fc;color:#326b88}
+.package-region.overseas,.manage-title>.package-region.overseas{border-color:#dcd9f2;background:#f5f3ff;color:#6656a3}
 .pull-mode-badge.quick{border-color:#f3d2c5;background:#fff4ee;color:#b7512b}
 .pull-mode-badge.stable{border-color:#d5dce5;background:#f3f6fa;color:#50647d}
 .package-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:38px;margin:-5px 0 18px;color:#637083;font-size:13px}
@@ -274,7 +278,7 @@ fluent-button.fluent-action.danger{color:#a72d40;border-color:#e4c9d0}
 .filter-hint{margin-left:auto;color:#8992a0;font-size:12px}
 .pull-filter{display:inline-flex;align-items:center;gap:10px;margin-right:4px;color:#637083;font-size:13px;font-weight:600;white-space:nowrap}
 .pull-filter select{width:138px;height:38px;padding:0 30px 0 12px;border:1px solid #dce1e8;border-radius:9px;background:#fff;color:#303b4c;font:inherit;cursor:pointer}
-.pull-filter select:focus-visible{outline:2px solid #a72d44;outline-offset:2px}
+.inventory-page .pull-filter select:focus-visible{outline:none;border-color:#8594a8}
 .scan-mode{flex:none;color:#788495;font-size:12px;white-space:nowrap}.scan-mode.quick{color:#b7512b}.scan-mode.stable{color:#50647d}
 @media(max-width:700px){.package-filters{align-items:flex-start}.filter-hint{flex-basis:100%;margin-left:0}.filter-choice{padding-inline:10px}}
 @media(max-width:850px){.instance-modal .modal-head,.instance-row{padding-inline:18px}.instance-row>.instance-actions{gap:8px}}
@@ -619,5 +623,26 @@ body[data-theme=dark] .inventory-page .package-row.updating .commit-list{backgro
 .multi-account-choice strong{font-size:13px}
 body[data-theme=dark] .card-failure{border-color:#7d4c40;background:#3b2825;color:#ffb5a4}
 body[data-theme=dark] .inventory-page .build-time{color:var(--ink)}
+/* Program updates stay visible while users work on any page. */
+.app-update-card{position:fixed;right:22px;bottom:22px;z-index:30;width:min(340px,calc(100vw - 44px));padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 14px 40px #20263330;color:var(--ink)}
+.app-update-heading{display:flex;align-items:center;gap:11px}.app-update-heading>div{display:grid;gap:3px;flex:1;min-width:0}.app-update-heading strong{font-size:14px}.app-update-heading small,.app-update-card>small{font-size:11px;color:var(--muted)}
+.app-update-mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:#fff0e9;color:var(--teal);font-size:24px;font-weight:700}.app-update-mark.spinning{animation:ota-spin 1.2s linear infinite}@keyframes ota-spin{to{transform:rotate(360deg)}}
+.app-update-close{align-self:flex-start;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}.app-update-card p{margin:13px 0;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.app-update-track{height:6px;margin-bottom:6px;overflow:hidden;border-radius:9px;background:var(--line)}.app-update-track span{display:block;height:100%;border-radius:9px;background:var(--teal);transition:width .2s}.app-update-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.app-update-actions .btn{font-size:12px}
+body:has(.app-update-card)>.toast{bottom:230px}
+.app-header-version{flex:none;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+.app-update-anchor{position:relative;display:inline-flex;align-items:center;flex:none}
+.app-update-trigger{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);cursor:pointer}
+.app-update-trigger:hover,.app-update-trigger.available{border-color:#d69aa7;color:var(--teal-dark);background:var(--teal-soft)}
+.app-update-trigger svg{width:17px;height:17px}
+.app-update-trigger.busy{background:conic-gradient(var(--teal) var(--ota-progress),var(--line) 0);color:var(--teal-dark)}
+.app-update-trigger.busy::before{position:absolute;inset:3px;border-radius:50%;background:var(--surface);content:""}
+.app-update-trigger.busy svg{position:relative;z-index:1;animation:ota-spin 1.2s linear infinite}
+.app-update-dot{position:absolute;right:-2px;top:-2px;width:9px;height:9px;border:2px solid var(--surface);border-radius:50%;background:var(--teal)}
+.app-update-anchor .app-update-card{position:fixed;top:58px;right:100px;bottom:auto;z-index:15;width:min(340px,calc(100vw - 28px));white-space:normal}
+.app-update-anchor .app-update-card::before{position:absolute;top:-6px;right:12px;width:10px;height:10px;transform:rotate(45deg);border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--surface);content:""}
+.app-update-anchor .app-update-card .app-update-mark{flex:none}
+@media(max-width:900px){.app-update-anchor .app-update-card{right:55px}}
+.ota-restart-modal{width:min(430px,100%);border:1px solid var(--line);border-radius:18px;background:var(--surface)}.ota-restart-modal .modal-head{border:0;padding:22px 24px 0}.ota-restart-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#fff0e9;color:var(--teal);font-size:27px}.ota-restart-modal .modal-body{gap:9px;padding:15px 24px 20px}.ota-restart-modal h2{margin:0;color:var(--ink);font-size:20px}.ota-restart-modal p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.ota-restart-modal small{color:var(--muted);font-size:11px}.ota-restart-modal .modal-foot{border-color:var(--line)}
 @media(max-width:850px){.multi-modal .modal-body{padding:18px}}
 @media(prefers-reduced-motion:reduce){.inventory-page .download-ring{animation:none}}

@@ -4,7 +4,24 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 process.env.PACKAGEHUB_PRESETS_FILE = path.join(__dirname, 'fixtures/private-presets.json');
-const { scanWorkingCopies, scanLocalWorkingCopies } = require('../electron/package-scan.cjs');
+const { scanWorkingCopies, scanLocalWorkingCopies, detectGameExecutable } = require('../electron/package-scan.cjs');
+
+test('detects a game executable only when the choice is clear', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'package-exe-'));
+  try {
+    await fs.mkdir(path.join(root, 'WindowsNoEditor'));
+    await fs.writeFile(path.join(root, 'WindowsNoEditor', 'Calabiyau.exe'), '');
+    await fs.writeFile(path.join(root, 'Updater.exe'), '');
+    assert.equal(await detectGameExecutable(root), path.join('WindowsNoEditor', 'Calabiyau.exe'));
+    await fs.writeFile(path.join(root, 'WindowsNoEditor', 'Strinova.exe'), '');
+    assert.equal(await detectGameExecutable(root), '');
+    await fs.rm(path.join(root, 'WindowsNoEditor'), { recursive: true });
+    await fs.writeFile(path.join(root, 'Client.exe'), '');
+    assert.equal(await detectGameExecutable(root), 'Client.exe');
+    await fs.writeFile(path.join(root, 'Other.exe'), '');
+    assert.equal(await detectGameExecutable(root), '');
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
 const { builtInPresets, normalizeSvnUrl, packageFromSvnUrl } = require('../electron/package-catalog.cjs');
 
 test('reports the current directory before waiting for SVN identification', async () => {
@@ -48,14 +65,18 @@ test('derives package branch names from SVN paths, independent of local folder n
     const url = part === 'Trunk'
       ? `https://svn.example.com/D1Build/Trunk/BuildVersion/Development`
       : `https://svn.example.com/D1Build/Branches/BuildVersion/${part}/Development`;
-    assert.deepEqual(packageFromSvnUrl(url, presets), { name: `${category} Dev`, category, executable: '' });
+    assert.deepEqual(packageFromSvnUrl(url, presets), { name: `${category} Dev`, category, region: 'cn', executable: '' });
   }
   assert.equal(packageFromSvnUrl('https://svn.example.com/other/Dist/Development', presets), null);
   assert.equal(packageFromSvnUrl('https://svn.example.com/D1Build/Branches/BuildVersion/Unknown/Development', presets), null);
   assert.equal(packageFromSvnUrl('https://svn.example.com/D1Build/Trunk/BuildVersion/Test/WindowsNoEditor', presets), null);
   assert.equal(packageFromSvnUrl(presets[0].url, presets).name, presets[0].name);
   assert.equal(packageFromSvnUrl(presets[1].url, presets).name, presets[1].name);
-  assert.deepEqual(packageFromSvnUrl('file:///tmp/repository/trunk', [{ name: '自定义包', category: '自定义', url: 'file:///tmp/repository/trunk/' }]), { name: '自定义包', category: '自定义', executable: '' });
+  assert.deepEqual(packageFromSvnUrl('file:///tmp/repository/trunk', [{ name: '自定义包', category: '自定义', url: 'file:///tmp/repository/trunk/' }]), { name: '自定义包', category: '自定义', region: 'cn', executable: '' });
+  const overseas = presets.find((item) => item.region === 'overseas');
+  assert.equal(packageFromSvnUrl(overseas.url, presets).region, 'overseas');
+  assert.equal(packageFromSvnUrl('https://svn.example.com/D1Build/Branches/BuildVersion/Dist/Shipping_I18N', []).region, 'overseas');
+  assert.equal(packageFromSvnUrl('https://svn.example.com/D1Build/Branches/BuildVersion/Dist/Shipping_I18N', [{ name: '发布 Shipping', category: '发布', region: 'cn', url: 'https://svn.example.com/D1Build/Branches/BuildVersion/Dist/Shipping_I18N' }]).region, 'overseas');
 });
 
 test('finds synced packages without .svn and reads their source URL', async () => {

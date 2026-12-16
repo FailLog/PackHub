@@ -14,7 +14,7 @@ test('resource SVN checkout, update, persistence and game isolation', { timeout:
   const entry = path.resolve(__dirname, '../electron/main.cjs');
   const requireMain = createRequire(entry);
   const handlers = new Map(), timers = new Set();
-  const app = { commandLine: { appendSwitch() {} }, setName() {}, whenReady: () => new Promise(() => {}),
+  const app = { commandLine: { appendSwitch() {} }, setName() {}, requestSingleInstanceLock: () => true, whenReady: () => new Promise(() => {}),
     getPath: () => root, getVersion: () => '0.2.0', getLoginItemSettings: () => ({}), on() {} };
   const context = vm.createContext({ require: name => name === 'electron' ? { app, ipcMain: { handle: (name, handler) => handlers.set(name, handler) }, Notification: { isSupported: () => false } } : requireMain(name),
     __dirname: path.dirname(entry), process, console, Buffer, URL, AbortController,
@@ -66,6 +66,8 @@ test('resource SVN checkout, update, persistence and game isolation', { timeout:
     const item = evaluate('data.packages[0]');
     assert.equal(item.kind, 'resource');
     assert.equal(item.resourceType, 'config');
+    assert.equal((await call('package:check-updates', 'resource')).failed, 0);
+    assert.equal(evaluate('updateChecks.get(data.packages[0].id).state'), 'current');
     const persisted = JSON.parse(fs.readFileSync(path.join(root, 'data.json'), 'utf8'));
     assert.equal(persisted.packages[0].kind, 'resource');
     assert.equal(evaluate('readData().packages[0].resourceType'), 'config');
@@ -73,12 +75,20 @@ test('resource SVN checkout, update, persistence and game isolation', { timeout:
     command(['checkout', url, writer, '--non-interactive']);
     fs.writeFileSync(path.join(writer, 'Cache', 'battle.csv'), 'version,2');
     command(['commit', writer, '-m', 'updated resources', '--non-interactive']);
+    await evaluate('checkPackageUpdate(data.packages[0].id)');
+    assert.equal(evaluate('updateChecks.get(data.packages[0].id).state'), 'available');
     await call('svn:update', item.id);
     const updated = await evaluate(`jobs.get(${JSON.stringify(item.id)})?.completion`);
     assert.equal(updated.success, true, updated.message);
     assert.equal(fs.readFileSync(path.join(target, 'Cache', 'battle.csv'), 'utf8'), 'version,2');
+    await evaluate('checkPackageUpdate(data.packages[0].id)');
+    assert.equal(evaluate('updateChecks.get(data.packages[0].id).state'), 'current');
     await assert.rejects(call('process:launch', item.id), /资源.*启动/);
     evaluate(`data.packages.push({id:'game',folder:${JSON.stringify(target)},autoUpdate:true}); data.packages[0].autoUpdate=true;`);
+    assert.throws(() => call('package:reorder', item.id, 'game', false), /包体与资源/);
+    assert.throws(() => call('preset:save', { ...preset, kind: 'package' }), /不能更改/);
+    const gamePreset = call('preset:save', { name: 'game', url, executable: 'Game.exe', folder: path.join(root, 'game') });
+    assert.throws(() => call('presets:checkout', [preset.id, gamePreset.id], root, 'stable'), /分别拉取/);
     call('package:auto-update-all', false, 'resource');
     assert.equal(evaluate(`data.packages.find(item=>item.id==='game').autoUpdate`), true);
     assert.equal(item.autoUpdate, false);

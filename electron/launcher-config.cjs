@@ -60,6 +60,18 @@ function currentGameExecutable({ launcherExe, region }) {
   if (!fs.existsSync(path.join(gamePath, expected))) throw new Error(`当前包体不存在：${path.join(gamePath, expected)}`);
   return fileAt(path.join(gamePath, expected), '.exe');
 }
+function officialLauncherVersion(launcherExe, officialGamePath) {
+  const config = path.join(path.dirname(fileAt(launcherExe, '.exe')), 'config.ini');
+  const wanted = path.resolve(officialGamePath).toLowerCase();
+  for (const file of [`${config}.packagehub.bak`, config]) {
+    if (!fs.existsSync(file)) continue;
+    const content = readIni(file).text;
+    const gamePath = iniValue(content, 'GamePath');
+    const version = iniValue(content, 'CurrentGameVersion');
+    if (gamePath && path.resolve(gamePath).toLowerCase() === wanted && /^\d+\.\d+\.\d+\.\d+$/.test(version) && version !== '9.9.9.99') return version;
+  }
+  return '';
+}
 
 function writeIni(file, text, bom) {
   const temporary = `${file}.packagehub-${process.pid}.tmp`;
@@ -69,14 +81,14 @@ function writeIni(file, text, bom) {
   } finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
 }
 
-function configureLauncher({ launcherExe, gameExe, region, dirServer, dirVersion = '0.0.0.0', launcherVersion = '9.9.9.99', preserveDns = false, preserveGame = false, savedRoot }) {
+function configureLauncher({ launcherExe, gameExe, region, dirServer, dirVersion = '0.0.0.0', launcherVersion = '9.9.9.99', preserveDns = false, disableDns = false, preserveGame = false, savedRoot }) {
   const launcher = fileAt(launcherExe, '.exe');
   const game = fileAt(gameExe, '.exe');
   if (!['cn', 'overseas'].includes(region)) throw new Error('请选择国服或海外服');
   if (!gameNames.has(path.basename(game).toLowerCase()) || path.basename(game).toLowerCase() !== (region === 'cn' ? 'calabiyau.exe' : 'strinova.exe')) throw new Error('游戏 EXE 与所选地区不匹配');
-  if (!preserveDns && !/^\d+\.\d+\.\d+\.\d+$/.test(dirVersion)) throw new Error('DirServerVersion 需要四段数字版本号');
+  if (!preserveDns && !disableDns && !/^\d+\.\d+\.\d+\.\d+$/.test(dirVersion)) throw new Error('DirServerVersion 需要四段数字版本号');
   if (!preserveGame && !/^\d+\.\d+\.\d+\.\d+$/.test(launcherVersion)) throw new Error('启动器版本号需要四段数字');
-  const server = preserveDns ? '' : validateServer(dirServer);
+  const server = preserveDns || disableDns ? '' : validateServer(dirServer);
   const config = path.join(path.dirname(launcher), 'config.ini');
   if (!fs.existsSync(config)) throw new Error('启动器目录下未找到 config.ini');
   const current = preserveGame ? null : readIni(config);
@@ -88,10 +100,13 @@ function configureLauncher({ launcherExe, gameExe, region, dirServer, dirVersion
   const nextDns = `[DirSetting]\r\nDirServerVersion=${dirVersion}\r\nDirServer=${server}\r\n`;
   const backup = `${config}.packagehub.bak`;
   if (!preserveGame && !fs.existsSync(backup)) fs.copyFileSync(config, backup, fs.constants.COPYFILE_EXCL);
-  if (!preserveDns) {
+  if (disableDns) {
+    disableAdvance(region, savedRoot);
+  } else if (!preserveDns) {
     fs.mkdirSync(saved, { recursive: true });
     if (fs.existsSync(dns) && !fs.existsSync(`${dns}.packagehub.bak`)) fs.copyFileSync(dns, `${dns}.packagehub.bak`, fs.constants.COPYFILE_EXCL);
     writeIni(dns, nextDns, false);
+    if (fs.existsSync(dns + '.off')) fs.unlinkSync(dns + '.off');
   }
   if (!preserveGame) writeIni(config, next, current.bom);
   return { launcher, gamePath, config, dns, backup: preserveGame ? null : backup, server };
@@ -101,11 +116,11 @@ function disableAdvance(region, savedRoot) {
   if (!['cn', 'overseas'].includes(region)) throw new Error('请选择国服或海外服');
   const saved = path.join(savedRoot, region === 'cn' ? 'Calabiyau' : 'Strinova', 'Saved');
   const dns = path.join(saved, 'DnsConfig.ini');
-  const inactive = `${dns}.packagehub-disabled`;
+  const inactive = dns + '.off';
   if (!fs.existsSync(dns)) return { changed: false, inactive };
   const destination = fs.existsSync(inactive) ? `${inactive}-${Date.now()}` : inactive;
   fs.renameSync(dns, destination);
   return { changed: true, inactive: destination };
 }
 
-module.exports = { configureLauncher, currentGameExecutable, disableAdvance, replaceIniValue, readLauncherConfig };
+module.exports = { configureLauncher, currentGameExecutable, officialLauncherVersion, disableAdvance, replaceIniValue, readLauncherConfig };

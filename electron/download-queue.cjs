@@ -5,12 +5,12 @@ function shouldQueueDownload(item) {
 function createDownloadQueue(concurrency = 2) {
   const waiting = [];
   let active = 0;
+  let pauses = 0;
 
-  // Default tiers: 0 = new checkout, 1 = quick package, 2 = stable update.
-  // A stable sort keeps FIFO order inside each tier. Manual prioritization
-  // assigns negative tiers so the chosen tasks always run first.
+  // Lower values run first. Manual prioritization assigns negative values;
+  // saved package order supplies the normal update priorities.
   function pump() {
-    while (active < concurrency && waiting.length) {
+    while (!pauses && active < concurrency && waiting.length) {
       waiting.sort((a, b) => a.priority - b.priority);
       const task = waiting.shift();
       task.state = 'running';
@@ -24,6 +24,9 @@ function createDownloadQueue(concurrency = 2) {
       );
     }
   }
+
+  function pause() { pauses++; }
+  function resume() { if (pauses > 0 && --pauses === 0) pump(); }
 
   function enqueue(start, key = null, priority = 0) {
     let finish;
@@ -69,7 +72,14 @@ function createDownloadQueue(concurrency = 2) {
     return ordered.map((task) => task.key);
   }
 
-  return { enqueue, prioritize, reorder, get entries() { return waiting.sort((a, b) => a.priority - b.priority).map(({ key, priority }) => ({ key, priority })); }, get order() { return waiting.sort((a, b) => a.priority - b.priority).map((task) => task.key); }, get active() { return active; }, get waiting() { return waiting.length; } };
+  function sortByKeys(keys) {
+    const ranks = new Map(keys.map((key, index) => [key, index]));
+    waiting.sort((a, b) => (ranks.get(a.key) ?? Number.MAX_SAFE_INTEGER) - (ranks.get(b.key) ?? Number.MAX_SAFE_INTEGER));
+    waiting.forEach((task) => { task.priority = (ranks.get(task.key) ?? keys.length) + 1; });
+    return waiting.map((task) => task.key);
+  }
+
+  return { enqueue, prioritize, reorder, sortByKeys, pause, resume, get entries() { return waiting.sort((a, b) => a.priority - b.priority).map(({ key, priority }) => ({ key, priority })); }, get order() { return waiting.sort((a, b) => a.priority - b.priority).map((task) => task.key); }, get active() { return active; }, get waiting() { return waiting.length; } };
 }
 
 module.exports = { createDownloadQueue, shouldQueueDownload };

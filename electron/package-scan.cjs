@@ -3,11 +3,11 @@ const path = require('node:path');
 
 const SKIP = new Set(['.svn', '.git', 'node_modules', '$recycle.bin', 'system volume information']);
 
-async function findExecutables(root) {
+async function findExecutables(root, limit = 12) {
   const found = [];
   const queue = [{ folder: root, depth: 0 }];
   let visited = 0;
-  for (let index = 0; index < queue.length && visited < 3000 && found.length < 12; index++) {
+  for (let index = 0; index < queue.length && visited < 3000 && found.length < limit; index++) {
     const { folder, depth } = queue[index];
     visited++;
     let entries;
@@ -15,11 +15,27 @@ async function findExecutables(root) {
     for (const entry of entries) {
       if (entry.isFile() && entry.name.toLowerCase().endsWith('.exe')) found.push(path.relative(root, path.join(folder, entry.name)));
       if (entry.isDirectory() && depth < 5 && !SKIP.has(entry.name.toLowerCase())) queue.push({ folder: path.join(folder, entry.name), depth: depth + 1 });
-      if (found.length >= 12) break;
+      if (found.length >= limit) break;
     }
   }
   found.sort((a, b) => a.length - b.length || a.localeCompare(b));
   return found;
+}
+
+async function detectGameExecutable(root) {
+  const standard = ['WindowsNoEditor/Calabiyau.exe', 'WindowsNoEditor/Strinova.exe', 'Calabiyau.exe', 'Strinova.exe'];
+  const present = [];
+  for (const relative of standard) {
+    try { if ((await fs.stat(path.join(root, relative))).isFile()) present.push(path.normalize(relative)); } catch {}
+  }
+  if (present.length === 1) return present[0];
+  if (present.length > 1) return '';
+  const candidates = await findExecutables(root, 1000);
+  const games = candidates.filter((relative) => /^(calabiyau|strinova)\.exe$/i.test(path.basename(relative)));
+  if (games.length === 1) return games[0];
+  if (games.length > 1) return '';
+  const usable = candidates.filter((relative) => !/(?:launcher|updater|update|uninstall|setup|crash|helper|redist|repair|patch)/i.test(path.basename(relative)));
+  return usable.length === 1 ? usable[0] : '';
 }
 
 async function scanWorkingCopies(root, resolveUrl, options = {}) {
@@ -112,4 +128,4 @@ async function scanLocalWorkingCopies(roots, resolveUrl, options = {}) {
   return { roots: drives, found, scanned, unreadable, unreadablePaths, unmatched, canceled, limited: unreadable > 0 || canceled };
 }
 
-module.exports = { scanWorkingCopies, scanLocalWorkingCopies };
+module.exports = { scanWorkingCopies, scanLocalWorkingCopies, detectGameExecutable };

@@ -46,8 +46,16 @@
 .page-transfers .download-tabs button { height: 36px; padding-inline: 18px; font-size: 14px; }
 .download-policy { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .page-transfers .history-list { gap: 16px; }
+.page-transfers .history-list .current-task { width: 100%; }
+.page-transfers .queued-list { width: 100%; max-width: none; }
 .current-task { padding: 27px 28px 25px; }
-.current-task-head { gap: 24px; margin-bottom: 23px; }
+.current-task-head { gap: 16px; margin-bottom: 23px; flex-wrap: wrap; }
+.current-task-identity { min-width: min(240px, 100%); }
+.current-task-actions { flex-wrap: wrap; margin-left: auto; }
+.transfer-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; min-width: 0; }
+.transfer-identity strong { min-width: 0; max-width: 100%; }
+.history-summary .transfer-identity { text-align: left; }
+.queued-task>div { flex-basis: 200px; }
 .current-task-identity h2 { font-size: 20px; font-weight: 700; }
 .current-task-identity p { margin-top: 5px; font-size: 13px; }
 .task-mode { padding: 4px 10px; font-size: 12px; }
@@ -68,6 +76,8 @@
 .queued-task strong { color: var(--ink); font-size: 15px; }
 .queued-task small { margin-top: 4px; color: var(--muted); font-size: 12px; }
 .queued-task-state { color: var(--muted); font-size: 13px; }
+.page-transfers .history-list, .page-transfers .queued-task { width: 100%; }
+.page-transfers .history-log { max-height: 420px; overflow: auto; margin: 4px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--control); color: var(--ink); font: 12px/1.6 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .launcher-page-head { margin-bottom: 24px; }
 .launcher-cards { gap: 18px; }
@@ -220,7 +230,7 @@ body[data-theme=dark] .inventory-page .package-row.updating .package-heading h2 
 .inventory-page .package-heading { flex-wrap: wrap; gap: 7px 11px; min-height: 0; }
 .inventory-page .package-heading h2 { flex: 0 1 auto; max-width: none; font-size: 18px; line-height: 1.35; }
 .inventory-page .package-heading .package-category,
-.inventory-page .pull-mode-badge { padding: 3px 8px; font-size: 11px; }
+.inventory-page .pull-mode-badge, .inventory-page .package-region { padding: 3px 8px; font-size: 11px; }
 .inventory-page .pull-mode-badge.quick { border-color: #f0cebd; background: #fff1e9; color: #b44d25; font-weight: 700; }
 .inventory-page .build-time-label { margin-left: 4px; font-size: 12px; }
 .inventory-page .build-time { font-size: 15px; }
@@ -294,6 +304,7 @@ body[data-theme=dark] .inventory-page .sort-filter select { background: #2b2d34;
 .preset-pick-name { overflow: hidden; color: var(--ink, #243044); font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .preset-pick small { margin-left: auto; overflow: hidden; color: var(--muted, #7e899c); font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
 .pull-modal .field-hint { margin-left: 6px; color: var(--muted, #7e899c); font-size: 11px; font-weight: 400; }
+.pull-folder-preview { color: var(--muted, #7e899c); font-size: 11px; overflow-wrap: anywhere; }
 .pull-mode-segment { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .pull-mode-option { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--line, #dfe4eb); border-radius: 10px; background: var(--control, #f5f6f8); color: var(--muted, #7e899c); text-align: left; cursor: pointer; }
 .pull-mode-option.active { border-color: var(--teal, #cd4b25); background: var(--teal-soft, #fff0e9); color: var(--teal-dark, #aa3519); }

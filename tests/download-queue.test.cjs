@@ -86,3 +86,49 @@ test('drag reorder changes the actual waiting order without moving active tasks'
   await Promise.all(tasks.map((task) => task.completion));
   assert.deepEqual(started, ['active', 'a', 'b', 'c']);
 });
+
+test('package priority order updates waiting downloads without affecting active work', async () => {
+  const queue = createDownloadQueue(1);
+  let release;
+  const active = queue.enqueue(() => new Promise((resolve) => { release = resolve; }), 'active');
+  const started = [];
+  const tasks = ['a', 'b', 'c'].map((id) => queue.enqueue(() => { started.push(id); return { success: true }; }, id));
+  assert.deepEqual(queue.sortByKeys(['c', 'a', 'b']), ['c', 'a', 'b']);
+  release({ success: true });
+  await active.completion;
+  await Promise.all(tasks.map((task) => task.completion));
+  assert.deepEqual(started, ['c', 'a', 'b']);
+});
+
+test('dragging pending updates can enqueue and order both before a free slot starts either', async () => {
+  const queue = createDownloadQueue(2);
+  const started = [];
+  queue.pause();
+  const first = queue.enqueue(() => { started.push('first'); return { success: true }; }, 'first');
+  const urgent = queue.enqueue(() => { started.push('urgent'); return { success: true }; }, 'urgent');
+  assert.deepEqual(started, []);
+  queue.sortByKeys(['urgent', 'first']);
+  queue.resume();
+  await Promise.all([first.completion, urgent.completion]);
+  assert.deepEqual(started, ['urgent', 'first']);
+});
+
+test('interrupted cleanup returns to the tail after the urgent queued update', async () => {
+  const queue = createDownloadQueue(1);
+  const started = [];
+  let stopCleanup;
+  const cleanup = queue.enqueue(() => new Promise((resolve) => {
+    started.push('cleanup');
+    stopCleanup = resolve;
+  }), 'cleanup');
+  const waiting = queue.enqueue(() => { started.push('waiting'); return { success: true }; }, 'waiting');
+  const urgent = queue.enqueue(() => { started.push('urgent'); return { success: true }; }, 'urgent');
+  queue.pause();
+  assert.deepEqual(queue.prioritize(['urgent']), ['urgent']);
+  stopCleanup({ success: false, canceled: true });
+  await cleanup.completion;
+  const resumed = queue.enqueue(() => { started.push('cleanup-resumed'); return { success: true }; }, 'cleanup', Number.MAX_SAFE_INTEGER);
+  queue.resume();
+  await Promise.all([urgent.completion, waiting.completion, resumed.completion]);
+  assert.deepEqual(started, ['cleanup', 'urgent', 'waiting', 'cleanup-resumed']);
+});

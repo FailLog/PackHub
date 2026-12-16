@@ -3,7 +3,10 @@ node_modules/
 release*/
 dist/
 .build-cache/
+.cache/
+.tmp/
 build/icon.ico
+electron/ota-helper-launcher.exe
 ui/fluent.js
 *.log
 *.tsbuildinfo
@@ -21,6 +24,7 @@ Thumbs.db
 
 # Private presets, credentials, and local environment
 electron/private-presets.local.json
+electron/distribution-config.local.json
 *.local.json
 .env
 .env.*

@@ -2,12 +2,13 @@ function createAutoUpdater({ candidates, check, update, onError, onState = () =>
   let timer = null;
   let cycle = null;
   let canceled = new Set();
+  let waiting = [];
 
   function run() {
     if (cycle) return cycle;
     canceled = new Set();
     cycle = Promise.resolve().then(async () => {
-      const waiting = [];
+      waiting = [];
       const immediate = [];
       await Promise.all(candidates().filter((item) => !item.busy).map(async (item) => {
         try {
@@ -31,6 +32,7 @@ function createAutoUpdater({ candidates, check, update, onError, onState = () =>
           }
         } catch (error) { onError(error, item); }
       }));
+      waiting.sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
       const workers = Math.min(waiting.length, Math.max(1, concurrency));
       await Promise.all(Array.from({ length: workers }, async () => {
         while (waiting.length) {
@@ -68,7 +70,29 @@ function createAutoUpdater({ candidates, check, update, onError, onState = () =>
     return true;
   }
 
-  return { run, start, stop, cancel };
+  function reorder(sourceId, targetId, after = false) {
+    const sourceIndex = waiting.findIndex((item) => item.id === sourceId);
+    const targetIndex = waiting.findIndex((item) => item.id === targetId);
+    if (sourceIndex < 0 || targetIndex < 0 || sourceId === targetId) return [];
+    const [item] = waiting.splice(sourceIndex, 1);
+    waiting.splice(waiting.findIndex((entry) => entry.id === targetId) + Number(Boolean(after)), 0, item);
+    return waiting.map((entry) => entry.id);
+  }
+
+  function prioritize(ids) {
+    const selected = new Set(ids || []);
+    const picked = waiting.filter((item) => selected.has(item.id));
+    waiting.splice(0, waiting.length, ...picked, ...waiting.filter((item) => !selected.has(item.id)));
+    return picked.map((item) => item.id);
+  }
+
+  function sortByPriority() {
+    const ranks = new Map(candidates().map((item) => [item.id, item.priority ?? 0]));
+    waiting.sort((a, b) => (ranks.get(a.id) ?? 0) - (ranks.get(b.id) ?? 0));
+    return waiting.map((item) => item.id);
+  }
+
+  return { run, start, stop, cancel, reorder, prioritize, sortByPriority, get order() { return waiting.map((item) => item.id); } };
 }
 
 module.exports = { createAutoUpdater };

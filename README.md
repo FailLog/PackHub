@@ -12,16 +12,36 @@ Windows Electron 包体管理与启动器项目。源码在 `electron/` 和 `ui/
 | `scripts/` | 构建辅助脚本 |
 | `tests/` | Node 测试 |
 | `release/win-unpacked/` | 可运行的文件夹版；需要保留整个目录 |
-| `local-artifacts/` | 与项目无关的本地资料，不参与构建 |
+| `local-artifacts/` | 本机资料及 OTA 服务访问密钥，不参与构建 |
 
 ## 使用
 
-安装依赖后，运行 `npm start` 开发；运行 `npm run check` 检查源码和测试；运行 `npm run pack` 更新 `release/win-unpacked/`。直接打开其中的 `包管理 Demo.exe`，不要单独移动 EXE。
+安装依赖后，运行 `npm start` 开发；运行 `npm run check` 检查源码和测试。运行 `npm run pack:portable` 构建所有电脑通用的单文件 EXE。
+
+### OTA 发布
+
+当前构建默认使用 `http://192.168.50.122:8765`。所有电脑使用同一个 `release/portable/PackageLauncher-<版本>.exe`。只有承担发布任务的电脑需要在设置中启动本机更新服务；开关保存在各自电脑上，默认关闭。发布服务所在电脑需要能监听配置的内网地址，其余电脑能访问该地址即可。
+
+本机桌面快捷方式固定指向 `release/portable/PackageLauncher.exe`。首次放置时可将当前版本的 `PackageLauncher-<版本>.exe` 复制为该文件；以后 OTA 会原位替换它，快捷方式无需修改。发布更新时仍选择带版本号的 EXE。
+
+发布新版本时：
+
+1. 修改 `package.json` 的版本号，每次必须递增，例如 `0.2.2` → `0.2.3`。
+2. 运行 `npm run pack:portable`，得到便携 EXE 和带 SHA-256 的 `manifest.json`。
+3. 在发布电脑的 OTA 设置中启动服务，选择 `release/portable/PackageLauncher-<版本>.exe` 发布。服务端需要保持运行，且同事电脑必须能访问该地址。
+4. 其他电脑启动便携版后会自动检查应用更新，发现新版本时在右下角显示更新卡片。下载和校验完成后会显示重启弹窗；确认后程序替换原 EXE、重新启动，并在界面加载后写入成功标记。启动失败时安装助手会尝试恢复旧版。发布电脑若也从旧版升级，本机服务开关会随原配置保留。
+
+目录版 `win-unpacked` 依赖同目录的 `resources`、DLL 和 `locales`，不能只复制其中的 EXE。目录版不能原位自动更新，需运行便携版完成迁移。
+
+构建会将本机 `electron/private-presets.local.json` 编进单文件。换发布主机时可设置 `PACKAGEHUB_OTA_URL` 后重建。已经手工填写过更新地址的电脑不会自动覆盖，换地址时需在设置中修改。
+
+不要把 `win-unpacked` 目录当作分发包；它只用于开发和目录版调试。
 
 ### 发布程序位置
 
 | 项目 | 路径 |
 | --- | --- |
+| 所有电脑通用的单文件 | `release/portable/PackageLauncher-<版本>.exe` |
 | 主程序（标准位置） | `release/win-unpacked/包管理 Demo.exe` |
 | 完整构建副本 | `release/full/win-unpacked/包管理 Demo.exe` |
 

@@ -381,6 +381,7 @@ async function syncLightweight({ svnPath, url, folder, signal, onProgress, comma
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) controller.abort();
   let journal;
+  let stagingDir;
   try {
     const activeSignal = controller.signal;
     const revision = await getLatestRevision({ svnPath, url, signal: activeSignal, command });
@@ -402,11 +403,10 @@ async function syncLightweight({ svnPath, url, folder, signal, onProgress, comma
       if (entry && !entry.isDirectory()) throw new Error(`轻量同步状态路径不是目录：${directory}`);
       if (!entry) await fs.mkdir(directory);
     }
-    // This directory belongs exclusively to the downloader. Interrupted partial
-    // files have no resumable byte ranges and can be removed before a new run.
-    for (const entry of await fs.readdir(downloadsDir, { withFileTypes: true })) {
-      if (entry.isFile() && /^[\da-f-]{36}\.part$/i.test(entry.name)) await fs.rm(path.join(downloadsDir, entry.name));
-    }
+    // Each run owns its staged files. Another process may still be writing a
+    // partial download in the shared parent directory.
+    stagingDir = path.join(downloadsDir, crypto.randomUUID());
+    await fs.mkdir(stagingDir);
     state.targetRevision = revision;
     await saveState(folder, state);
     const header = { version: 1, url: state.url, baseRevision: Number(state.lastSyncedRevision || 0), targetRevision: revision, hashAlgorithm: 'sha1' };
@@ -455,7 +455,7 @@ async function syncLightweight({ svnPath, url, folder, signal, onProgress, comma
     await preflightStorage(folder, totalBytes, '下载', (result) => onProgress?.(result));
     report('开始传输文件', true);
     await transferFiles({
-      entries: changes.download, revision, svnPath, downloadsDir, signal: activeSignal,
+      entries: changes.download, revision, svnPath, downloadsDir: stagingDir, signal: activeSignal,
       command, downloadWorkers, memoryLimitMiB,
       onFailure: (error) => controller.abort(error),
       fileUrl: (name) => `${normalizedUrl(url)}/${validRelativePath(name).map(encodeURIComponent).join('/')}@${revision}`,
@@ -495,6 +495,7 @@ async function syncLightweight({ svnPath, url, folder, signal, onProgress, comma
     return { revision, downloaded: changes.download.length, deleted };
   } finally {
     await journal?.close();
+    if (stagingDir) await fs.rm(stagingDir, { recursive: true, force: true });
     signal?.removeEventListener('abort', abort);
   }
 }

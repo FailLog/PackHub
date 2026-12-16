@@ -104,6 +104,37 @@ test('cancel skips an automatic update waiting for a package slot', async () => 
   assert.deepEqual(started, ['first']);
 });
 
+test('automatic updates follow candidate priority after checks finish', async () => {
+  const started = [];
+  const updater = createAutoUpdater({
+    concurrency: 1,
+    candidates: () => [{ id: 'low', autoUpdate: true, priority: 3 }, { id: 'high', autoUpdate: true, priority: 0 }],
+    check: async () => ({ available: true }),
+    update: (id) => { started.push(id); },
+    onError: (error) => { throw error; },
+  });
+  await updater.run();
+  assert.deepEqual(started, ['high', 'low']);
+});
+
+test('a waiting automatic update can be moved ahead while another runs', async () => {
+  const started = [];
+  let release;
+  const updater = createAutoUpdater({
+    concurrency: 1,
+    candidates: () => ['active', 'a', 'b'].map((id, priority) => ({ id, autoUpdate: true, priority })),
+    check: async () => ({ available: true }),
+    update: (id) => { started.push(id); if (id === 'active') return new Promise((resolve) => { release = resolve; }); },
+    onError: (error) => { throw error; },
+  });
+  const cycle = updater.run();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(updater.reorder('b', 'a', false), ['b', 'a']);
+  release();
+  await cycle;
+  assert.deepEqual(started, ['active', 'b', 'a']);
+});
+
 test('starts every enabled package together when concurrency is not limited', async () => {
   const started = [];
   const packages = Array.from({ length: 12 }, (_, index) => ({ id: 'package-' + index, autoUpdate: true }));

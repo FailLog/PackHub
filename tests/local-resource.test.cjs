@@ -14,7 +14,7 @@ test('local config directory can be added without SVN and unrelated tables stay 
   const entry = path.resolve(__dirname, '../electron/main.cjs');
   const requireMain = createRequire(entry);
   const handlers = new Map();
-  const app = { commandLine: { appendSwitch() {} }, setName() {}, whenReady: () => new Promise(() => {}),
+  const app = { commandLine: { appendSwitch() {} }, setName() {}, requestSingleInstanceLock: () => true, whenReady: () => new Promise(() => {}),
     getPath: () => root, getVersion: () => '0.2.0', getLoginItemSettings: () => ({}), on() {} };
   const context = vm.createContext({ require: name => name === 'electron' ? { app, ipcMain: { handle: (name, handler) => handlers.set(name, handler) }, Notification: { isSupported: () => false } } : requireMain(name),
     __dirname: path.dirname(entry), process, console, Buffer, URL, AbortController, setTimeout, clearTimeout });

@@ -32,6 +32,17 @@ body {
 .settings-tab { gap: 7px; min-height: 34px; padding: 0 13px; border: 1px solid transparent; border-radius: 9px; color: var(--muted); font-size: 13px; }
 .settings-tab.active { border-color: #f4c8b7; background: var(--teal-soft); color: var(--teal-dark); }
 .settings-tab:hover { background: var(--surface); }
+.account-list { width: min(768px, 100%); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px #1f293708; }
+.account-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 61px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.account-row:last-child { border-bottom: 0; }
+.account-row-main { display: grid; min-width: 0; gap: 4px; }
+.account-row-main strong { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.account-row-main span { color: var(--muted); font-size: 11px; letter-spacing: .6px; }
+.account-row-actions { display: flex; flex: none; align-items: center; gap: 10px; }
+.account-icon-button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.account-icon-button:hover { background: var(--teal-soft); color: var(--teal-dark); }
+.account-icon-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.account-icon-button svg { width: 15px; height: 15px; }
 .general-settings { width: min(720px, 100%); margin: 0; }
 @media (min-width: 1600px) {
   .general-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 24px; width: 100%; }
@@ -70,6 +81,25 @@ body {
 .preference-card .preference-error { flex-basis: 100%; margin: 0; color: #c34231; font-size: 11px; }
 .preference-error:empty { display: none; }
 .preference-card input[aria-invalid=true] { border-color: #da6854; }
+.ota-settings-card { width: min(720px, 100%); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px #1f293704; }
+.ota-server-block { padding: 18px 16px 15px; border-bottom: 1px solid var(--line); }
+.ota-server-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.ota-server-heading>label { color: var(--ink); font-size: 13px; }
+.ota-edit-button { border: 0; padding: 4px 2px; color: var(--muted); background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
+.ota-edit-button:hover { color: var(--teal-dark); }
+.ota-server-block form { display: grid; gap: 6px; }
+.ota-server-block input { width: 100%; min-width: 0; height: 37px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--ink); font: 12px 'Segoe UI', 'Microsoft YaHei UI', sans-serif; }
+.ota-update-row,.ota-host-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; min-height: 68px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.ota-update-row>div:first-child { flex: 1; min-width: 180px; }
+.ota-state-title { display: block; color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
+.ota-settings-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.ota-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ota-card-actions .btn { min-height: 32px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: var(--surface); font-size: 12px; }
+.ota-card-actions .btn.primary { border-color: var(--teal); color: #fff; background: var(--teal); }
+.ota-host-row { min-height: 58px; color: var(--muted); font-size: 12px; }
+.ota-host-row strong { color: var(--ink); font-weight: 500; }
+.ota-card-feedback { margin: 0; padding: 11px 16px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.ota-card-feedback.error { color: #c34231; }
 .preferences-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 2px 0 0; color: var(--muted); font-size: 11px; }
 .preferences-save-state { display: inline-flex; align-items: center; gap: 6px; }
 .preferences-save-state::before { width: 5px; height: 5px; border-radius: 50%; background: #6a9d83; content: ''; }
@@ -104,6 +134,8 @@ body[data-theme=dark] :is(.package-commit-footer,.commit-list) { background: var
 body[data-theme=dark] :is(.commit-summary,.commit-summary>span:first-child,.commit-row small,.package-state-row .row-auto) { color: var(--muted); }
 body[data-theme=dark] :is(.commit-summary strong,.commit-row strong) { color: var(--ink); }
 body[data-theme=dark] :is(.package-heading .package-category,.package-state-row .row-auto,.pull-mode-badge) { background: var(--control); border-color: var(--line); }
+body[data-theme=dark] .package-region.cn { background: #173447; border-color: #32617b; color: #a6d8ef; }
+body[data-theme=dark] .package-region.overseas { background: #302b49; border-color: #5b5284; color: #d2c7ff; }
 body[data-theme=dark] .package-search input { color: var(--ink); }
 body[data-theme=dark] .history-summary:hover { background: var(--surface-hover); }
 body[data-theme=dark] fluent-button.fluent-action[appearance=outline], body[data-theme=dark] .main fluent-button.fluent-action[appearance=outline] { background: var(--control); color: var(--ink); }

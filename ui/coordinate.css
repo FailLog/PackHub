@@ -1,0 +1,46 @@
+.tools-home h1{margin:0 0 24px;font-size:22px;color:var(--ink)}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,440px));gap:18px}
+.tool-card{display:flex;flex-direction:column;align-items:flex-start;min-height:217px;padding:24px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--ink);text-align:left;box-shadow:0 2px 9px #32141b08}
+.tool-card:hover{border-color:#d69aa7;box-shadow:0 6px 18px #32141b12}
+.tool-card-top{display:flex;align-items:flex-start;justify-content:space-between;width:100%;margin-bottom:22px}
+.coordinate-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;background:#fff0ea;color:#c63e1e}
+.coordinate-icon svg{width:22px;height:22px}
+.tool-arrow{font-size:22px;color:#7b8492}
+.tool-card strong{font-size:18px}.tool-description{margin-top:12px;color:#748092;font-size:13px}
+.tool-card small{margin-top:auto;padding-top:23px;color:#c63e1e;font-size:12px}
+.coordinate-page{max-width:980px}.coordinate-back{margin:0 0 24px;padding:0;border:0;background:none;color:#748092;font-size:13px}.coordinate-back:hover{color:var(--teal-dark)}
+.coordinate-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}.coordinate-title,.coordinate-actions{display:flex;align-items:center;gap:10px}.coordinate-title .coordinate-icon{width:34px;height:34px}.coordinate-title .coordinate-icon svg{width:18px;height:18px}.coordinate-title strong{font-size:15px}.coordinate-title #coordinate-count{font-size:12px;color:#8792a1}
+.coordinate-actions .btn{height:34px;font-size:12px}.coordinate-clear{border-color:transparent;background:transparent;color:#8792a1}
+.coordinate-input-box{overflow:hidden;border:1px solid #dce2e9;border-radius:12px;background:#fff}.coordinate-input-box:focus-within{border-color:#e6a18e;box-shadow:0 0 0 2px #fbe4dc}
+#coordinate-input{display:block;width:100%;height:94px;min-height:94px;resize:vertical;padding:16px;border:0;outline:0;background:transparent;color:var(--ink);font:12px/1.9 Consolas,"Microsoft YaHei UI",monospace}
+#coordinate-input::placeholder{color:#a0aabb}.coordinate-hint{padding:9px 16px;border-top:1px solid #e6e9ee;color:#748092;font-size:11px}
+#coordinate-errors:not(:empty){margin-top:16px}.coordinate-error-summary{display:flex;align-items:center;justify-content:space-between;min-height:37px;padding:0 12px;border-radius:12px;background:#fff0ef;color:#cb342b;font-size:12px}.coordinate-error-summary button{padding:3px 0;border:0;background:none;color:inherit;font-size:11px}.coordinate-error-summary button:hover{text-decoration:underline}
+.coordinate-results{display:grid;gap:12px;margin-top:16px}.coordinate-result{display:grid;grid-template-columns:1fr 1fr;gap:12px}.coordinate-source,.coordinate-command{min-width:0;min-height:98px;padding:15px;border:1px solid #dce2e9;border-radius:12px;background:#fff}.coordinate-command{background:#f7f8fa}.coordinate-result-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:19px;color:#748092;font-size:11px}.coordinate-result-meta button{padding:0;border:0;background:none;color:#748092;font-size:11px}.coordinate-result-meta button:hover{color:var(--teal-dark)}.coordinate-result code{display:block;overflow-wrap:anywhere;color:#263047;font:12px/1.6 Consolas,"Microsoft YaHei UI",monospace}
+.coordinate-result.invalid .coordinate-source{border-color:#e34536}.coordinate-result.invalid .coordinate-result-meta{margin-bottom:10px;color:#d4362b}.coordinate-row-input{display:block;width:100%;min-height:40px;padding:0;border:0;outline:none;resize:vertical;background:transparent;color:#263047;font:12px/1.6 Consolas,"Microsoft YaHei UI",monospace}.coordinate-row-input:focus-visible{outline:none}.coordinate-result.invalid .coordinate-source small{display:block;margin-top:7px;color:#d4362b;font-size:11px}.coordinate-command.pending{color:#8792a1}.coordinate-command.pending p{margin:0;font-size:12px}
+body[data-theme="dark"] .tool-card,body[data-theme="dark"] .coordinate-input-box,body[data-theme="dark"] .coordinate-source{background:#302a2d;border-color:#51464b}body[data-theme="dark"] .coordinate-command{background:#28272c;border-color:#51464b}body[data-theme="dark"] .coordinate-result code{color:#e4e4e9}body[data-theme="dark"] .coordinate-hint{border-color:#51464b}
+body[data-theme="dark"] .coordinate-result.invalid .coordinate-source{border-color:#e34536}body[data-theme="dark"] .coordinate-row-input{color:#e4e4e9}body[data-theme="dark"] .coordinate-error-summary{background:#4a2b2c}
+@media(max-width:850px){.coordinate-heading{align-items:flex-start;flex-direction:column}.coordinate-result{grid-template-columns:1fr}}
+
+/* Keep the conversion workspace at the same scale and color as package cards. */
+.coordinate-page{max-width:1320px;margin:0 auto}
+.coordinate-back{margin-bottom:20px;color:var(--muted);font-size:14px;cursor:pointer}
+.coordinate-heading{margin-bottom:20px}
+.coordinate-title strong{font-size:19px}
+.coordinate-title #coordinate-count{font-size:13px}
+.coordinate-actions .btn{height:38px;font-size:13px}
+.coordinate-input-box{border-color:var(--line);border-radius:14px;background:var(--surface)}
+#coordinate-input{min-height:116px;padding:18px 20px;font-size:15px;line-height:1.7}
+.coordinate-hint{padding:10px 20px;border-color:var(--line);color:var(--muted);font-size:12px}
+.coordinate-results{gap:16px;margin-top:20px}
+.coordinate-result{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:16px}
+.coordinate-source,.coordinate-command{min-height:128px;padding:19px 21px;border-color:var(--line);border-radius:14px;background:var(--surface);box-shadow:0 2px 8px #32141b08}
+.coordinate-command{display:block;width:100%;color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.coordinate-command:not(.pending):hover{border-color:#d69aa7;background:var(--teal-soft);box-shadow:0 6px 18px #32141b12}
+.coordinate-command:not(.pending):active{transform:translateY(1px)}
+.coordinate-command:focus-visible{outline:3px solid #e9a5b0;outline-offset:2px}
+.coordinate-result-meta{margin-bottom:18px;color:var(--muted);font-size:12px}
+.coordinate-copy-cue{color:var(--teal-dark);font-weight:700}
+.coordinate-result code{color:var(--ink);font-size:15px;line-height:1.7}
+.coordinate-row-input{font-size:15px}
+body[data-theme="dark"] .coordinate-command:not(.pending):hover{background:#453038;border-color:#9a4b5d}
+@media(max-width:900px){.coordinate-result{grid-template-columns:1fr}}
