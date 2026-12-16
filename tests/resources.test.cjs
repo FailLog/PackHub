@@ -10,7 +10,7 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
 test('resource SVN checkout, update, persistence and game isolation', { timeout: 45000 }, async () => {
-  const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'packagehub-resource-'));
+  const root = fs.mkdtempSync(path.join(process.env.SVN_TEST_ROOT || fs.realpathSync.native(os.tmpdir()), 'packagehub-resource-'));
   const entry = path.resolve(__dirname, '../electron/main.cjs');
   const requireMain = createRequire(entry);
   const handlers = new Map(), timers = new Set();
@@ -60,8 +60,26 @@ test('resource SVN checkout, update, persistence and game isolation', { timeout:
     assert.equal(preset.executable, '');
     assert.throws(() => call('custom:checkout', { ...value, folder: path.join(root, 'quick') }, 'quick'), /资源.*SVN/);
     const started = call('preset:checkout', preset.id, target, 'stable');
+    assert.equal(evaluate('resourceDownloadQueue.active'), 1);
+    assert.equal(evaluate('downloadQueue.active'), 0, 'resource checkout must not occupy a package slot');
+    assert.equal(call('load').jobs.find(job => job.id === started.id)?.action, 'checkout');
+    assert.equal(call('load').transfers.find(transfer => transfer.packageId === started.id)?.state, 'running');
+    assert.notEqual(call('load').packages.find(entry => entry.id === started.id)?.sourceType, 'local', 'an empty checkout folder is not a local resource');
     const checkout = await evaluate(`jobs.get(${JSON.stringify(started.id)}).completion`);
     assert.equal(checkout.success, true, checkout.message);
+    assert.ok(call('load').transfers.find(transfer => transfer.packageId === started.id)?.processed > 0);
+    const overseas = call('preset:save', { ...value, id: undefined, region: 'overseas' });
+    const batchRoot = path.join(root, 'batch');
+    const batch = call('presets:checkout', [preset.id, overseas.id], batchRoot, 'stable');
+    assert.equal(batch.count, 2);
+    assert.equal(batch.started[0].id === batch.started[1].id, false);
+    assert.equal((await evaluate(`jobs.get(${JSON.stringify(batch.started[0].id)}).completion`)).success, true);
+    assert.equal((await evaluate(`jobs.get(${JSON.stringify(batch.started[1].id)}).completion`)).success, true);
+    assert.equal(fs.readFileSync(path.join(batchRoot, 'CN', value.name, 'Cache', 'battle.csv'), 'utf8'), 'version,1');
+    assert.equal(fs.readFileSync(path.join(batchRoot, 'Overseas', value.name, 'Cache', 'battle.csv'), 'utf8'), 'version,1');
+    const duplicate = call('preset:save', { ...value, id: undefined });
+    assert.throws(() => call('presets:checkout', [preset.id, duplicate.id], path.join(root, 'collision'), 'stable'), /同一拉取目录/);
+    assert.equal(fs.existsSync(path.join(root, 'collision')), false, 'preflight must reject the whole batch');
     assert.equal(fs.readFileSync(path.join(target, 'Cache', 'battle.csv'), 'utf8'), 'version,1');
     const item = evaluate('data.packages[0]');
     assert.equal(item.kind, 'resource');

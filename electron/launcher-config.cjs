@@ -60,10 +60,10 @@ function currentGameExecutable({ launcherExe, region }) {
   if (!fs.existsSync(path.join(gamePath, expected))) throw new Error(`当前包体不存在：${path.join(gamePath, expected)}`);
   return fileAt(path.join(gamePath, expected), '.exe');
 }
-function officialLauncherVersion(launcherExe, officialGamePath) {
+function officialLauncherVersion(launcherExe, officialGamePath, includeBackup = true) {
   const config = path.join(path.dirname(fileAt(launcherExe, '.exe')), 'config.ini');
   const wanted = path.resolve(officialGamePath).toLowerCase();
-  for (const file of [`${config}.packagehub.bak`, config]) {
+  for (const file of includeBackup ? [config, `${config}.packagehub.bak`] : [config]) {
     if (!fs.existsSync(file)) continue;
     const content = readIni(file).text;
     const gamePath = iniValue(content, 'GamePath');

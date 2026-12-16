@@ -31,7 +31,7 @@ const { distributionConfig } = require('./distribution-config.cjs');
 const { applyOtaDefault } = require('./ota-default.cjs');
 const { resolveSvnPath } = require('./svn-resolver.cjs');
 const { createOtaHost } = require('./ota-host.cjs');
-const { checkoutSubpath, checkoutFolder } = require('./checkout-folder.cjs');
+const { checkoutSubpath, checkoutFolder, resourceCheckoutFolder } = require('./checkout-folder.cjs');
 const otaDistribution = distributionConfig();
 
 // Some managed Windows desktops cannot launch Electron's sandboxed renderer.
@@ -56,6 +56,7 @@ let otaHostError = '';
 let svnPath = '';
 const jobs = new Map();
 const downloadQueue = createDownloadQueue(2);
+const resourceDownloadQueue = createDownloadQueue(2);
 const transfers = [];
 const instances = new Map();
 let discoveringProcesses = false;
@@ -88,7 +89,7 @@ function rememberTransfer(transfer) {
 const externalScript = (name) => path.join(__dirname.replace(/app\.asar(?=[\\/]|$)/, 'app.asar.unpacked'), name);
 const trace = (message) => { try { fs.appendFileSync(path.join(require('node:os').tmpdir(), 'package-demo-startup.log'), `${new Date().toISOString()} ${process.pid} ${message}\n`); } catch {} };
 const sourceType = (folder) => fs.existsSync(path.join(folder, '.svn')) ? 'svn' : fs.existsSync(path.join(folder, '.WindowsNoEditorSync', 'state.json')) ? 'sync' : '';
-const itemSourceType = (item) => item.kind === 'resource' && fs.existsSync(item.folder) && fs.statSync(item.folder).isDirectory() && !fs.existsSync(path.join(item.folder, '.svn')) ? 'local' : sourceType(item.folder);
+const itemSourceType = (item) => item.kind === 'resource' && fs.existsSync(item.folder) && fs.statSync(item.folder).isDirectory() && !fs.existsSync(path.join(item.folder, '.svn')) && !item.url ? 'local' : sourceType(item.folder);
 const updatableSourceType = (item) => item.kind === 'resource' ? (sourceType(item.folder) === 'svn' ? 'svn' : '') : sourceType(item.folder);
 function launcherPublicProfile(profile) {
   const local = localLauncherProfile(profile);
@@ -102,7 +103,7 @@ function launcherPublicProfile(profile) {
   } catch { result.currentGameInstalled = false; }
   return result;
 }
-const publicData = () => ({ packages: data.packages.map((item) => ({ ...item, sourceType: itemSourceType(item), checkedOut: Boolean(itemSourceType(item)), metadata: packageMetadata.get(item.id) || null, cleanup: cleanupResults.get(item.id) || null, updateCheck: pendingUpdates.has(item.id) ? { state: 'queued' } : updateChecks.get(item.id) || null })), pendingOrder: autoUpdater.order, queueOrder: downloadQueue.order, presets: data.presets.map((preset) => ({ ...preset, checkoutSubpath: preset.kind === 'resource' ? '' : checkoutSubpath(preset) })), accounts: data.accounts.map(({ secret, ...account }) => ({ ...account, hasPassword: Boolean(secret) })), launchers: data.launchers.map(launcherPublicProfile), serverPresets, privateProfiles: Object.fromEntries(privateEnvironments.map((environment) => [environment, privateProfile(environment)])), privateRuntime, privateOutput, svn: Boolean(svnPath), jobs: [...jobs.values()].map(({ child, completion, ...job }) => job), transfers, instances: [...instances.values()], launching: [...launching.keys()], appVersion: app.getVersion(), portableUpdate: Boolean(app.isPackaged && process.env.PORTABLE_EXECUTABLE_FILE), otaUrl: data.otaUrl || '', otaHost: { enabled: Boolean(data.otaHostEnabled), status: otaHost?.status || 'stopped', error: otaHostError, directory: otaHost?.directory || '' }, settings: publicSettings(), launchAtLogin: app.getLoginItemSettings().openAtLogin });
+const publicData = () => ({ packages: data.packages.map((item) => ({ ...item, sourceType: itemSourceType(item), checkedOut: Boolean(itemSourceType(item)), metadata: packageMetadata.get(item.id) || null, cleanup: cleanupResults.get(item.id) || null, updateCheck: pendingUpdates.has(item.id) ? { state: 'queued' } : updateChecks.get(item.id) || null })), pendingOrder: autoUpdater.order, queueOrder: [...downloadQueue.order, ...resourceDownloadQueue.order], presets: data.presets.map((preset) => ({ ...preset, checkoutSubpath: preset.kind === 'resource' ? '' : checkoutSubpath(preset) })), accounts: data.accounts.map(({ secret, ...account }) => ({ ...account, hasPassword: Boolean(secret) })), launchers: data.launchers.map(launcherPublicProfile), serverPresets, privateProfiles: Object.fromEntries(privateEnvironments.map((environment) => [environment, privateProfile(environment)])), privateRuntime, privateOutput, svn: Boolean(svnPath), jobs: [...jobs.values()].map(({ child, completion, ...job }) => job), transfers, instances: [...instances.values()], launching: [...launching.keys()], appVersion: app.getVersion(), portableUpdate: Boolean(app.isPackaged && process.env.PORTABLE_EXECUTABLE_FILE), otaUrl: data.otaUrl || '', otaHost: { enabled: Boolean(data.otaHostEnabled), status: otaHost?.status || 'stopped', error: otaHostError, directory: otaHost?.directory || '' }, settings: publicSettings(), launchAtLogin: app.getLoginItemSettings().openAtLogin });
 function publish() { if (window && !window.isDestroyed()) window.webContents.send('state:changed', publicData()); }
 function log() { schedulePublish(); }
 function showPackageNotification(title, body) {
@@ -545,10 +546,11 @@ function runSvn(id, action, pullMode = 'stable', queuePriority = null) {
   if (action === 'update' && !sourceType(item.folder)) throw new Error('本地目录不是 SVN 工作副本或快速同步包');
   if (action === 'cleanup' && sourceType(item.folder) !== 'svn') throw new Error('本地目录不是 SVN 工作副本');
   if (!shouldQueueDownload(item)) return executeSvn(id, action, pullMode);
+  const queue = item.kind === 'resource' ? resourceDownloadQueue : downloadQueue;
   const priority = queuePriority ?? (action === 'checkout' ? 0 : data.packages.indexOf(item) + 1);
   const queuedJob = { id, action, state: 'queued', message: action === 'cleanup' ? '等待清理位置' : '等待下载位置', processed: 0, priority };
   jobs.set(id, queuedJob);
-  const task = downloadQueue.enqueue(() => {
+  const task = queue.enqueue(() => {
     jobs.delete(id);
       queuedJob.state = 'running';
     queuedJob.message = action === 'cleanup' ? '正在启动 SVN 清理' : '正在启动 SVN 任务';
@@ -866,12 +868,15 @@ function register() {
     const dirServer = ['current', 'disabled'].includes(serverId) ? '' : validateServer(value.dirServer || preset?.address);
     const dirVersion = ['current', 'disabled'].includes(serverId) ? '' : String(value.dirVersion || '').trim();
     if (!['current', 'disabled'].includes(serverId) && !/^\d+\.\d+\.\d+\.\d+$/.test(dirVersion)) throw new Error('DirServerVersion 需要四段数字版本号');
-    const launcherVersion = official ? officialLauncherVersion(launcherExe, officialGamePath) || String(value.launcherVersion || '').trim() : String(value.launcherVersion || '9.9.9.99').trim();
+    const savedOfficialVersion = data.launchers.find((entry) => entry.id === value.id)?.officialVersion || '';
+    const currentOfficialVersion = officialGamePath ? officialLauncherVersion(launcherExe, officialGamePath, false) : '';
+    const officialVersion = currentOfficialVersion || String(value.officialVersion || savedOfficialVersion).trim() || (officialGamePath ? officialLauncherVersion(launcherExe, officialGamePath) : '');
+    const launcherVersion = official ? officialVersion || String(value.launcherVersion || '').trim() : String(value.launcherVersion || '9.9.9.99').trim();
     if (official && launcherVersion === '9.9.9.99') throw new Error('无法确认官方启动器版本号；请填写官方原始版本号，不能使用 9.9.9.99');
     if (!pathOnly && !/^\d+\.\d+\.\d+\.\d+$/.test(launcherVersion)) throw new Error('启动器版本号需要四段数字');
     const name = String(value.name || preset?.name || '自定义启动器').trim();
     if (!name || name.length > 80) throw new Error('启动器名称需为 1 至 80 个字符');
-    return { name, packageId: item?.id || '', pathOnly, region, launcherExe, officialGamePath, serverId, dirServer, dirVersion, launcherVersion };
+    return { name, packageId: item?.id || '', pathOnly, region, launcherExe, officialGamePath, officialVersion, serverId, dirServer, dirVersion, launcherVersion };
   }
   ipcMain.handle('launcher:save', (_event, value) => {
     const existing = value.id ? required(data.launchers, value.id, '启动器') : null;
@@ -1186,27 +1191,35 @@ function register() {
     if (presets.some((preset) => (preset.kind === 'resource') !== (presets[0].kind === 'resource'))) throw new Error('包体与资源必须分别拉取');
     const pending = presets.filter((preset) => preset.pending || !preset.url);
     if (pending.length) throw new Error(`${pending.map((preset) => preset.name).join('、')} 尚未填写 SVN 地址，请先在包体管理中编辑预设`);
+    const targets = presets.map((preset) => ({ preset, folder: preset.kind === 'resource'
+      ? resourceCheckoutFolder(parent, preset) : checkoutFolder(parent, preset) }));
+    const seen = new Set();
+    for (const { folder } of targets) {
+      const key = path.normalize(folder).toLowerCase();
+      if (seen.has(key)) throw new Error(`多个预设使用同一拉取目录：${folder}；请分别拉取或修改预设名称`);
+      seen.add(key);
+      assertUniqueFolder(folder);
+      if (fs.existsSync(folder) && fs.readdirSync(folder).length) throw new Error(`拉取目录已存在且非空：${folder}；请选择其他父目录，已有资源请使用更新`);
+    }
     const started = [];
-    for (const preset of presets) {
-      const folder = preset.kind === 'resource'
-        ? path.join(parent, preset.name.replace(/[\\/:*?"<>|]/g, '_'))
-        : checkoutFolder(parent, preset);
+    for (const { preset, folder } of targets) {
       started.push({ name: preset.name, ...beginCheckout({ ...preset, folder }, pullMode) });
     }
-    log(`已开始批量拉取 ${started.length} 个包体`);
+    log(`已开始批量拉取 ${started.length} 个${presets[0].kind === 'resource' ? '资源' : '包体'}`);
     return { count: started.length, started };
   });
   ipcMain.handle('custom:checkout', (_event, value, pullMode) => beginCheckout(value, pullMode));
   ipcMain.handle('account:save', (_event, value) => {
-    const name = String(value.name || '').trim(); const username = String(value.username || '').trim();
-    if (!name || !username) throw new Error('请填写账号名称和用户名');
+    const username = String(value.username || '').trim();
+    if (!username) throw new Error('请填写用户名');
     const existing = data.accounts.find((entry) => entry.id === value.id);
     let secret = existing?.secret || '';
     if (value.password) { if (!safeStorage.isEncryptionAvailable()) throw new Error('系统加密不可用，无法保存密码'); secret = safeStorage.encryptString(String(value.password)).toString('base64'); }
-    const account = { id: existing?.id || crypto.randomUUID(), name, username, secret };
+    if (!secret) throw new Error('请填写密码');
+    const account = { id: existing?.id || crypto.randomUUID(), username, secret };
     const index = data.accounts.findIndex((entry) => entry.id === account.id);
     if (index < 0) data.accounts.push(account); else data.accounts[index] = account;
-    saveData(); log(`${name}：账号已保存`); return { id: account.id };
+    saveData(); log(`${username}：账号已保存`); return { id: account.id };
   });
   ipcMain.handle('account:remove', (_event, id) => { required(data.accounts, id, '账号'); data.accounts = data.accounts.filter((entry) => entry.id !== id); saveData(); log('账号已移除'); });
   ipcMain.handle('account:password', (_event, id) => { const account = required(data.accounts, id, '账号'); return account.secret ? safeStorage.decryptString(Buffer.from(account.secret, 'base64')) : ''; });
@@ -1272,46 +1285,51 @@ function register() {
   async function ensureQueued(id) {
     if (jobs.has(id)) return;
     const item = data.packages.find((entry) => entry.id === id);
-    if (!item || item.kind === 'resource' || !['available', 'queued', 'incomplete'].includes(pendingUpdates.has(id) ? 'queued' : updateChecks.get(id)?.state)) return;
+    if (!item || !['available', 'queued', 'incomplete'].includes(pendingUpdates.has(id) ? 'queued' : updateChecks.get(id)?.state)) return;
     if (pendingUpdates.has(id)) autoUpdater.cancel(id);
     const result = await updatePackage(id);
     if (!result.started && !jobs.has(id)) throw new Error(`${item.name} 暂无可排队的更新`);
   }
   ipcMain.handle('queue:prioritize', async (_event, ids) => {
     const targets = [...new Set(Array.isArray(ids) ? ids : [])];
-    downloadQueue.pause();
+    downloadQueue.pause(); resourceDownloadQueue.pause();
     let moved;
     let preempted = [];
     try {
       for (const id of targets) await ensureQueued(id);
-      moved = downloadQueue.prioritize(targets);
+      moved = [...downloadQueue.prioritize(targets), ...resourceDownloadQueue.prioritize(targets)];
       if (moved.length) preempted = makeRoomForPriority(targets);
-    } finally { downloadQueue.resume(); }
+    } finally { downloadQueue.resume(); resourceDownloadQueue.resume(); }
     if (moved.length) {
-      downloadQueue.entries.forEach(({ key, priority }) => { const job = jobs.get(key); if (job?.state === 'queued') { job.priority = priority; if (moved.includes(key)) job.prioritized = true; } });
+      [...downloadQueue.entries, ...resourceDownloadQueue.entries].forEach(({ key, priority }) => { const job = jobs.get(key); if (job?.state === 'queued') { job.priority = priority; if (moved.includes(key)) job.prioritized = true; } });
       log(`已将 ${moved.length} 个排队任务提前`); schedulePublish();
     }
     return { moved, preempted };
   });
   ipcMain.handle('queue:reorder', async (_event, sourceId, targetId, after) => {
-    if (sourceId === targetId) return { order: downloadQueue.order };
-    const sourceIndex = data.packages.findIndex((item) => item.id === sourceId && item.kind !== 'resource');
-    if (sourceIndex < 0 || !data.packages.some((item) => item.id === targetId && item.kind !== 'resource')) return { order: downloadQueue.order };
-    downloadQueue.pause();
+    const fullOrder = () => [...downloadQueue.order, ...resourceDownloadQueue.order];
+    if (sourceId === targetId) return { order: fullOrder() };
+    const sourceIndex = data.packages.findIndex((item) => item.id === sourceId);
+    const sourceItem = data.packages[sourceIndex];
+    if (!sourceItem || !data.packages.some((item) => item.id === targetId && (item.kind === 'resource') === (sourceItem.kind === 'resource'))) return { order: fullOrder() };
+    const queue = sourceItem.kind === 'resource' ? resourceDownloadQueue : downloadQueue;
+    queue.pause();
     try {
       await ensureQueued(sourceId);
       await ensureQueued(targetId);
       const [source] = data.packages.splice(sourceIndex, 1);
       data.packages.splice(data.packages.findIndex((item) => item.id === targetId) + Number(Boolean(after)), 0, source);
-      const order = downloadQueue.sortByKeys(data.packages.map((item) => item.id));
-      autoUpdater.sortByPriority();
-      downloadQueue.entries.forEach(({ key, priority }) => { const job = jobs.get(key); if (job?.state === 'queued') job.priority = priority; });
+      queue.sortByKeys(data.packages.filter((item) => (item.kind === 'resource') === (sourceItem.kind === 'resource')).map((item) => item.id));
+      if (sourceItem.kind !== 'resource') autoUpdater.sortByPriority();
+      queue.entries.forEach(({ key, priority }) => { const job = jobs.get(key); if (job?.state === 'queued') job.priority = priority; });
       saveData();
-      return { order };
-    } finally { downloadQueue.resume(); }
+      return { order: fullOrder() };
+    } finally { queue.resume(); }
   });
   function positionInstanceWindow(item, instance, slot, account) {
-    const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', externalScript('position-window.ps1'), '-TargetPid', String(instance.pid), '-Index', String(slot.index), '-Count', String(slot.count), '-Width', String(slot.width), '-Height', String(slot.height), '-WorkX', String(slot.x), '-WorkY', String(slot.y), '-WorkWidth', String(slot.workWidth), '-WorkHeight', String(slot.workHeight)];
+    const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', externalScript('position-window.ps1'), '-TargetPid', String(instance.pid)];
+    if (slot) args.push('-Index', String(slot.index), '-Count', String(slot.count), '-Width', String(slot.width), '-Height', String(slot.height), '-WorkX', String(slot.x), '-WorkY', String(slot.y), '-WorkWidth', String(slot.workWidth), '-WorkHeight', String(slot.workHeight));
+    else args.push('-SkipPosition');
     if (account?.secret) args.push('-FillLogin');
     return new Promise((resolve) => {
       const helper = spawn('powershell.exe', args, { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -1354,11 +1372,11 @@ function register() {
     }
     const child = spawn(executable, slot ? windowLaunchArgs(slot, saveFolder) : [], { cwd: path.dirname(executable), env, detached: true, windowsHide: false, stdio: 'ignore' });
     await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
-    const instance = { id: crypto.randomUUID(), packageId: item.id, packageName: item.name, accountName: account?.name || '默认', loginInputApplied: account && slot ? false : null, windowNumber: slot?.number || null, saveFolder, launcherPid: child.pid || null, pid: child.pid || null, startedAt: new Date().toISOString(), state: 'running', windowStatus: slot ? '正在调整窗口…' : '' };
+    const instance = { id: crypto.randomUUID(), packageId: item.id, packageName: item.name, accountName: account?.username || '未指定', loginInputApplied: account ? false : null, windowNumber: slot?.number || null, saveFolder, launcherPid: child.pid || null, pid: child.pid || null, startedAt: new Date().toISOString(), state: 'running', windowStatus: slot ? '正在调整窗口…' : account ? '正在填写登录信息…' : '' };
     instances.set(instance.id, instance);
     child.on('error', (error) => { instance.state = 'failed'; log(`${item.name}：启动失败 ${error.message}`, 'error'); });
     child.on('exit', (code) => { launcherExited(instance); log(`${item.name}：启动进程 ${instance.launcherPid} 已退出 (${code})`); schedulePublish(); });
-    child.unref(); log(`${item.name}：已启动实例 ${instance.pid || ''}${account ? `，账号 ${account.name}` : ''}`, 'success');
+    child.unref(); log(`${item.name}：已启动实例 ${instance.pid || ''}${account ? `，账号 ${account.username}` : ''}`, 'success');
     return instance;
   }
   async function updateBeforeLaunch(item) {
@@ -1378,12 +1396,21 @@ function register() {
   }
   ipcMain.handle('process:launch', (_event, packageId, accountId) => withLaunching(packageId, async () => {
     const item = required(data.packages, packageId, '包');
-    if (accountId) required(data.accounts, accountId, '账号');
+    const selectedId = accountId || data.accounts[0]?.id || '';
+    if (selectedId) {
+      const account = required(data.accounts, selectedId, '账号');
+      if (!account.secret) throw new Error(`账号 ${account.username} 尚未保存密码`);
+    }
     await updateBeforeLaunch(item);
     return withLaunchReservation(packageId, async () => {
-      const instance = await startInstance(item, targetExe(item), accountId);
+      const instance = await startInstance(item, targetExe(item), selectedId);
+      if (selectedId) {
+        instance.windowReady = positionInstanceWindow(item, instance, null, required(data.accounts, selectedId, '账号'));
+        await instance.windowReady;
+      }
       await discoverPackageProcesses();
-      return instance;
+      const { windowReady, ...plain } = instance;
+      return plain;
     });
   }));
   ipcMain.handle('process:multi-launch', (_event, packageId, value) => withLaunching(packageId, async () => {
@@ -1391,7 +1418,7 @@ function register() {
     const item = required(data.packages, packageId, '包');
     plan.accounts.forEach((id) => {
       const account = required(data.accounts, id, '账号');
-      if (!account.secret) throw new Error(`账号 ${account.name} 尚未保存密码`);
+      if (!account.secret) throw new Error(`账号 ${account.username} 尚未保存密码`);
     });
     await updateBeforeLaunch(item);
     return withLaunchReservation(packageId, async () => {

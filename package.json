@@ -1,6 +1,6 @@
 {
   "name": "package-launcher-demo",
-  "version": "0.2.41",
+  "version": "0.2.44",
   "private": true,
   "description": "Local SVN package launcher demo",
   "main": "electron/main.cjs",

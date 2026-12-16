@@ -1,4 +1,4 @@
-﻿param([int]$TargetPid, [int]$Index, [int]$Count, [int]$Width, [int]$Height, [int]$WorkX, [int]$WorkY, [int]$WorkWidth, [int]$WorkHeight, [switch]$FillLogin)
+﻿param([int]$TargetPid, [int]$Index, [int]$Count, [int]$Width, [int]$Height, [int]$WorkX, [int]$WorkY, [int]$WorkWidth, [int]$WorkHeight, [switch]$FillLogin, [switch]$SkipPosition)
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $credentials = $null
 if ($FillLogin) {
@@ -135,6 +135,7 @@ $windowPid = [PackageWindow]::OwnerPid($handle)
 Write-Output "WINDOW_PID=$windowPid"
 $beforeOuter = New-Object PackageWindow+Rect
 $beforeClient = New-Object PackageWindow+Rect
+if (-not $SkipPosition) {
 if (-not [PackageWindow]::GetWindowRect($handle, [ref]$beforeOuter) -or -not [PackageWindow]::GetClientRect($handle, [ref]$beforeClient)) { Write-Output '无法读取窗口尺寸'; exit 1 }
 $frameWidth = ($beforeOuter.Right - $beforeOuter.Left) - ($beforeClient.Right - $beforeClient.Left)
 $frameHeight = ($beforeOuter.Bottom - $beforeOuter.Top) - ($beforeClient.Bottom - $beforeClient.Top)
@@ -148,6 +149,8 @@ if ([Math]::Abs($actualWidth - $Width) -gt 24 -or [Math]::Abs($actualHeight - $H
   Write-Output "程序未接受窗口尺寸，当前为 ${actualWidth}x${actualHeight}"; exit 1
 }
 Write-Output "窗口已调整为 ${actualWidth}x${actualHeight}"
+}
+if ($SkipPosition) { Write-Output '窗口位置保持不变' }
 if ($FillLogin) {
   try { Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction Stop } catch {}
   $ready = $null

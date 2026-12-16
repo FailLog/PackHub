@@ -320,7 +320,9 @@ async function runActions(uiRoot, resultFile) {
     await check('multi launch opens, account count follows selection, and submits', async () => {
       await click('[data-act="multi-launch"]');
       await waitFor(`!!document.querySelector('#multi-form')`, 'multi form');
-      assert.equal(await js(`document.querySelector('#multi-saves').checked`), false, 'isolated saves are opt-in by default');
+      assert.deepEqual(await js(`modal.plan.accounts`), ['account-a', 'account-b'], 'saved accounts are selected by default');
+      assert.equal(await js(`document.querySelector('#multi-saves').checked`), true, 'selected accounts use separate saves');
+      await click('[data-act="multi-clear"]');
       const rangeBounds = await js(`(() => { const r = document.querySelector('#multi-count').getBoundingClientRect(); return { x:r.x, y:Math.round(r.y+r.height/2), width:r.width }; })()`);
       const rangePoint = value => ({ x: Math.round(rangeBounds.x + 14 + (rangeBounds.width - 28) * (value - 1) / 7), y: rangeBounds.y });
       win.webContents.debugger.attach('1.3');
@@ -349,8 +351,8 @@ async function runActions(uiRoot, resultFile) {
       }
       await click('[data-act="multi-reset"]');
       assert.equal(await js('modal.plan.count'), 2);
-      assert.equal(await js(`document.querySelector('#multi-saves').checked`), false);
-      await click('[data-multi-choice="account-a"]');
+      assert.equal(await js(`document.querySelector('#multi-saves').checked`), true);
+      await click('[data-multi-choice="account-b"]');
       assert.deepEqual(await js(`({count:modal.plan.count, preview:document.querySelectorAll('.preview-window').length, disabled:document.querySelector('#multi-count').disabled})`), { count: 1, preview: 1, disabled: true });
       await click('[data-multi-choice="account-b"]');
       await click('#multi-form [type="submit"]');
@@ -540,6 +542,7 @@ async function runActions(uiRoot, resultFile) {
       await click('[data-act="select-visible"]');
       await click('#pull-form [data-act="choose-folder"]');
       assert.equal(await js(`document.querySelector('#pull-form [name="folder"]').value`), 'D:\\Resources\\Chosen');
+      assert.match(await js(`document.querySelector('#pull-folder-preview').textContent`), /CN/);
       await js(`render()`);
       assert.equal(await js(`document.querySelector('#pull-form [name="folder"]').value`), 'D:\\Resources\\Chosen');
       await click('#pull-form [type="submit"]');

@@ -63,6 +63,24 @@ test('restores the original official version after switching a launcher to an SV
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
+test('prefers the newly downloaded official version while the launcher points to the official package', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'packagehub-refreshed-official-version-'));
+  try {
+    const launcherExe = path.join(root, 'Launcher', 'Calabiyau.exe');
+    const official = path.join(root, 'Launcher', 'Game');
+    fs.mkdirSync(official, { recursive: true });
+    fs.writeFileSync(launcherExe, '');
+    fs.writeFileSync(path.join(official, 'Calabiyau.exe'), '');
+    const config = path.join(path.dirname(launcherExe), 'config.ini');
+    fs.writeFileSync(config, `[Game]\r\nCurrentGameVersion=1.19.3.11\r\nGamePath=${official}\r\n`);
+    fs.writeFileSync(`${config}.packagehub.bak`, `[Game]\r\nCurrentGameVersion=1.19.1.7\r\nGamePath=${official}\r\n`);
+    assert.equal(officialLauncherVersion(launcherExe, official), '1.19.3.11');
+    assert.equal(officialLauncherVersion(launcherExe, official, false), '1.19.3.11');
+    configureLauncher({ launcherExe, gameExe: path.join(official, 'Calabiyau.exe'), region: 'cn', launcherVersion: '9.9.9.99', preserveDns: true, savedRoot: path.join(root, 'Local') });
+    assert.equal(officialLauncherVersion(launcherExe, official, false), '');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
 test('current package mode keeps launcher INI intact and validates the selected game', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'packagehub-current-launcher-'));
   try {

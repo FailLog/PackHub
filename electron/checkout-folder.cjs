@@ -51,4 +51,10 @@ function checkoutFolder(parent, preset) {
   return path.join(root, ...parts.slice(matched));
 }
 
-module.exports = { checkoutSubpath, checkoutFolder };
+function resourceCheckoutFolder(parent, preset) {
+  const name = String(preset.name || '').replace(/[\\/:*?"<>|]/g, '_').replace(/[. ]+$/, '').trim();
+  if (!name) throw new Error('资源预设名称不能作为本地目录名');
+  return path.join(path.resolve(String(parent || '')), preset.region === 'overseas' ? 'Overseas' : 'CN', name);
+}
+
+module.exports = { checkoutSubpath, checkoutFolder, resourceCheckoutFolder };

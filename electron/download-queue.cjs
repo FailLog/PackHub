@@ -1,5 +1,5 @@
 function shouldQueueDownload(item) {
-  return item?.kind !== 'resource';
+  return Boolean(item);
 }
 
 function createDownloadQueue(concurrency = 2) {

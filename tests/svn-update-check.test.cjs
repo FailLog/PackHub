@@ -5,6 +5,7 @@ const { parseSvnStatus, needsSvnCleanup } = require('../electron/svn-update-chec
 test('repository-wide revision changes and local edits do not imply a new package', () => {
   const status = parseSvnStatus('<status><target path="package"><entry path="local.ini"><wc-status item="modified" props="normal" revision="42"/></entry><against revision="99"/></target></status>');
   assert.equal(status.available, false);
+  assert.deepEqual(status.changes, []);
   assert.equal(status.cleanupRequired, false);
 });
 
@@ -12,6 +13,7 @@ test('remote file and property changes are detected from repos-status', () => {
   for (const attributes of ['item="modified" props="none"', 'item="none" props="modified"', 'item="added" props="none"', 'item="deleted" props="none"']) {
     assert.equal(parseSvnStatus('<status><target><entry><wc-status item="normal"/><repos-status ' + attributes + '/></entry></target></status>').available, true);
   }
+  assert.deepEqual(parseSvnStatus('<status><target><entry path="changed.csv"><wc-status item="normal"/><repos-status item="modified" props="none"/></entry></target></status>').changes, ['changed.csv']);
 });
 
 test('working-copy locks and interrupted operations request cleanup', () => {

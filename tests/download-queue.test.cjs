@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createDownloadQueue, shouldQueueDownload } = require('../electron/download-queue.cjs');
 
-test('resource checkout and update bypass the package download queue', () => {
-  assert.equal(shouldQueueDownload({ kind: 'resource' }), false);
+test('resource checkout and update enter the download queue', () => {
+  assert.equal(shouldQueueDownload({ kind: 'resource' }), true);
   assert.equal(shouldQueueDownload({ kind: 'package' }), true);
   assert.equal(shouldQueueDownload({}), true);
 });
