@@ -1,4 +1,10 @@
-let state = { packages: [], presets: [], accounts: [], jobs: [], transfers: [], instances: [], launching: [], launchers: [], serverPresets: [], privateProfiles: {}, privateRuntime: {}, privateOutput: [], svn: false };
+let state = { revision: -1, packages: [], presets: [], accounts: [], jobs: [], transfers: [], instances: [], launching: [], launchers: [], serverPresets: [], privateProfiles: {}, privateRuntime: {}, privateOutput: [], svn: false };
+function applyIncomingState(value) {
+  const revision = Number(value?.revision);
+  if (Number.isFinite(revision) && revision < state.revision) return false;
+  state = value;
+  return true;
+}
 let downloadTab = 'current';
 let renderedPage = 'packages';
 let prioritizingQueue = false;
@@ -877,6 +883,8 @@ root.addEventListener('change', async (event) => {
       const id = element.dataset.multiChoice;
       if (element.checked && !modal.plan.accounts.includes(id) && modal.plan.accounts.length < 8) modal.plan.accounts.push(id);
       if (!element.checked) modal.plan.accounts = modal.plan.accounts.filter((entry) => entry !== id);
+      const accountOrder = new Map(state.accounts.map((account, index) => [account.id, index]));
+      modal.plan.accounts.sort((left, right) => (accountOrder.get(left) ?? Infinity) - (accountOrder.get(right) ?? Infinity));
       modal.plan.count = Math.max(1, modal.plan.accounts.length);
       render();
     }
@@ -1204,9 +1212,9 @@ root.addEventListener('submit', async (event) => {
     const result = await call('multiLaunch', modal.item.id, plan);
     if (result) {
       const started = result.filter((entry) => entry.ok).length;
-      const unverified = result.filter((entry, index) => entry.ok && plan.accounts[index] && !entry.instance?.loginInputApplied).length;
+      const unverified = result.filter((entry, index) => entry.ok && plan.accounts[index] && entry.instance?.loginInputApplied === false && !/等待|正在填写/.test(entry.instance?.windowStatus || '')).length;
       modal = null; page = 'packages';
-      notice(`已启动 ${started}/${result.length} 个实例${unverified ? `；${unverified} 个账号未能确认写入登录框，请查看运行状态` : ''}`, started !== result.length || unverified > 0);
+      notice(`已启动 ${started}/${result.length} 个实例${started && plan.accounts.length ? '；登录信息正在后台填写' : ''}${unverified ? `；${unverified} 个账号未能确认写入登录框，请查看运行状态` : ''}`, started !== result.length || unverified > 0);
       render();
     }
     else { modal.busy = false; render(); }
@@ -1233,7 +1241,7 @@ root.addEventListener('submit', async (event) => {
   const result = await call(method, value);
   if (result) { modal = null; notice('保存成功'); render(); }
 });
-window.packageApp.onChange((value) => { state = value; if (!draggingQueue) render(); });
+window.packageApp.onChange((value) => { if (applyIncomingState(value) && !draggingQueue) render(); });
 window.packageApp.onUpdateProgress(({ received, total }) => { otaProgress = total ? Math.min(99, Math.round(received / total * 100)) : 0; otaMessage = total ? `正在下载：${otaProgress}%` : `正在下载：${(received / 1048576).toFixed(1)} MB`; document.querySelectorAll('.ota-progress-text').forEach((label) => { label.textContent = otaMessage; }); const trigger = document.querySelector('.app-update-trigger'); if (trigger) trigger.style.setProperty('--ota-progress', `${otaProgress}%`); const bar = document.querySelector('.ota-progress-bar'); if (bar) bar.style.width = `${otaProgress}%`; const percent = document.querySelector('.ota-progress-percent'); if (percent) percent.textContent = otaProgress ? `${otaProgress}%` : '正在接收文件'; });
 window.packageApp.onScanProgress((progress) => {
   if (!scanRunning) return;
@@ -1245,7 +1253,7 @@ window.packageApp.onScanProgress((progress) => {
   if (found) found.textContent = progress.found;
   if (location) { location.textContent = progress.current; location.title = progress.current; }
 });
-window.packageApp.load().then((value) => { state = value; render(); if (state.otaUrl) setTimeout(() => void checkProgramUpdate(true), 2000); }).catch((error) => notice(error.message, true));
+window.packageApp.load().then((value) => { if (!applyIncomingState(value)) return; render(); if (state.otaUrl) setTimeout(() => void checkProgramUpdate(true), 2000); }).catch((error) => notice(error.message, true));
 window.packageApp.scanDrives().then((drives) => { scanDrives = drives; selectedScanDrives = new Set([drives.find((drive) => drive.toLowerCase() === 'd:\\') || drives[0]].filter(Boolean)); resourceManagement.drives = new Set(selectedScanDrives); render(); }).catch((error) => notice(error.message, true));
 setInterval(() => { if (page === 'private') void call('privateStatus'); }, 5000);
 setInterval(() => { if (state.otaUrl) void checkProgramUpdate(true); }, 5 * 60 * 1000);

@@ -60,6 +60,7 @@ const resourceDownloadQueue = createDownloadQueue(2);
 const transfers = [];
 const instances = new Map();
 let discoveringProcesses = false;
+let stateRevision = 0;
 const launchReservations = new Map();
 const appIconPath = path.join(__dirname, '..', 'build', 'icon.ico');
 const packageMetadata = new Map();
@@ -105,8 +106,8 @@ function launcherPublicProfile(profile) {
 }
 function loginItemPath() { return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath; }
 function loginItemSettings() { return { path: loginItemPath() }; }
-const publicData = () => ({ packages: data.packages.map((item) => ({ ...item, sourceType: itemSourceType(item), checkedOut: Boolean(itemSourceType(item)), metadata: packageMetadata.get(item.id) || null, cleanup: cleanupResults.get(item.id) || null, updateCheck: pendingUpdates.has(item.id) ? { state: 'queued' } : updateChecks.get(item.id) || null })), pendingOrder: autoUpdater.order, queueOrder: [...downloadQueue.order, ...resourceDownloadQueue.order], presets: data.presets.map((preset) => ({ ...preset, checkoutSubpath: preset.kind === 'resource' ? '' : checkoutSubpath(preset) })), accounts: data.accounts.map(({ secret, ...account }) => ({ ...account, hasPassword: Boolean(secret) })), launchers: data.launchers.map(launcherPublicProfile), serverPresets, privateProfiles: Object.fromEntries(privateEnvironments.map((environment) => [environment, privateProfile(environment)])), privateRuntime, privateOutput, svn: Boolean(svnPath), jobs: [...jobs.values()].map(({ child, completion, ...job }) => job), transfers, instances: [...instances.values()], launching: [...launching.keys()], appVersion: app.getVersion(), portableUpdate: Boolean(app.isPackaged && process.env.PORTABLE_EXECUTABLE_FILE), otaUrl: data.otaUrl || '', otaHost: { enabled: Boolean(data.otaHostEnabled), status: otaHost?.status || 'stopped', error: otaHostError, directory: otaHost?.directory || '' }, settings: publicSettings(), launchAtLogin: app.getLoginItemSettings(loginItemSettings()).openAtLogin });
-function publish() { if (window && !window.isDestroyed()) window.webContents.send('state:changed', publicData()); }
+const publicData = () => ({ revision: stateRevision, packages: data.packages.map((item) => ({ ...item, sourceType: itemSourceType(item), checkedOut: Boolean(itemSourceType(item)), metadata: packageMetadata.get(item.id) || null, cleanup: cleanupResults.get(item.id) || null, updateCheck: pendingUpdates.has(item.id) ? { state: 'queued' } : updateChecks.get(item.id) || null })), pendingOrder: autoUpdater.order, queueOrder: [...downloadQueue.order, ...resourceDownloadQueue.order], presets: data.presets.map((preset) => ({ ...preset, checkoutSubpath: preset.kind === 'resource' ? '' : checkoutSubpath(preset) })), accounts: data.accounts.map(({ secret, ...account }) => ({ ...account, hasPassword: Boolean(secret) })), launchers: data.launchers.map(launcherPublicProfile), serverPresets, privateProfiles: Object.fromEntries(privateEnvironments.map((environment) => [environment, privateProfile(environment)])), privateRuntime, privateOutput, svn: Boolean(svnPath), jobs: [...jobs.values()].map(({ child, completion, ...job }) => job), transfers, instances: [...instances.values()], launching: [...launching.keys()], appVersion: app.getVersion(), portableUpdate: Boolean(app.isPackaged && process.env.PORTABLE_EXECUTABLE_FILE), otaUrl: data.otaUrl || '', otaHost: { enabled: Boolean(data.otaHostEnabled), status: otaHost?.status || 'stopped', error: otaHostError, directory: otaHost?.directory || '' }, settings: publicSettings(), launchAtLogin: app.getLoginItemSettings(loginItemSettings()).openAtLogin });
+function publish() { if (window && !window.isDestroyed()) { stateRevision++; window.webContents.send('state:changed', publicData()); } }
 function log() { schedulePublish(); }
 function showPackageNotification(title, body) {
   if (!Notification.isSupported()) return;
@@ -1443,15 +1444,37 @@ function register() {
           log(`${item.name}：第 ${index + 1} 个实例启动失败 ${error.message}`, 'error');
         }
       }
+      await discoverPackageProcesses();
+      // Return as soon as the game processes have launched. Window discovery and
+      // coordinate based login input can take a while, so finish those serially
+      // in the background to avoid competing for foreground focus.
+      let windowReady = Promise.resolve();
       for (const { index, instance, slot, accountId } of pending) {
         const account = accountId ? required(data.accounts, accountId, '账号') : null;
-        instance.windowReady = positionInstanceWindow(item, instance, slot, account);
-        await instance.windowReady;
-        const { windowReady, ...plain } = instance;
-        results[index] = { ok: instance.state === 'running', instance: plain, ...(['failed', 'exited'].includes(instance.state) ? { message: instance.windowStatus || '程序已退出' } : {}) };
+        instance.windowStatus = account ? '等待填写登录信息…' : '等待识别游戏窗口…';
+        instance.windowReady = windowReady = windowReady.then(() => positionInstanceWindow(item, instance, slot, account));
+        void instance.windowReady.then(async () => {
+          delete instance.windowReady;
+          const { windowReady: _ready, ...plain } = instance;
+          results[index] = { ok: instance.state === 'running', instance: plain, ...(['failed', 'exited'].includes(instance.state) ? { message: instance.windowStatus || '程序已退出' } : {}) };
+          publishNow();
+          if (instance.state === 'failed' || instance.state === 'exited') log(`${item.name}：第 ${index + 1} 个实例未能完成窗口初始化：${instance.windowStatus || '程序已退出'}`, 'error');
+        }).catch((error) => {
+          delete instance.windowReady;
+          instance.windowStatus = `窗口初始化失败：${error.message}`;
+          instance.loginInputApplied = account ? false : null;
+          results[index] = { ok: false, index, instance: { ...instance }, message: instance.windowStatus };
+          log(`${item.name}：第 ${index + 1} 个实例窗口初始化失败：${error.message}`, 'error');
+          publishNow();
+        });
       }
-      await discoverPackageProcesses();
-      return results;
+      return results.map((entry, index) => {
+        if (entry) return entry;
+        const launched = pending.find((candidate) => candidate.index === index)?.instance;
+        if (!launched) return { ok: false, index, message: '实例未能启动' };
+        const { windowReady: _ready, ...plain } = launched;
+        return { ok: launched.state === 'running', instance: plain };
+      });
     });
   }));
   ipcMain.handle('process:focus', async (_event, instanceId) => {

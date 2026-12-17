@@ -13,8 +13,9 @@ async function runActions(uiRoot, resultFile) {
   const path = require('node:path');
   const assert = require('node:assert/strict');
   const calls = [], errors = [], results = [];
-  let stateListener = null, perfBaseline = [];
+  let stateListener = null, stateSubscribed = false, perfBaseline = [];
   const fixture = {
+    revision: 1,
     packages: [{ id: 'sample', name: '测试包', category: '测试', checkedOut: true,
       folder: 'D:\\Packages\\Sample', executable: 'Client.exe', url: 'https://svn.example.test/trunk', sourceType: 'svn',
       pullMode: 'unknown', metadata: { revision: 25, commits: [{ revision: 1, message: '测试提交' }] }, updateCheck: { state: 'available' } },
@@ -30,7 +31,10 @@ async function runActions(uiRoot, resultFile) {
   };
   let win;
   ipcMain.handle('fixture', (_, method, ...args) => {
-    if (method === 'load') return fixture;
+    if (method === 'load') {
+      const snapshot = structuredClone(fixture);
+      return new Promise(resolve => setTimeout(() => resolve(snapshot), 100));
+    }
     if (method === 'scanDrives') return ['D:\\'];
     calls.push([method, ...args]);
     if (method === 'chooseFolder') return 'D:\\Resources\\Chosen';
@@ -60,6 +64,7 @@ async function runActions(uiRoot, resultFile) {
     return { success: true, count: 1, message: '完成' };
   });
   ipcMain.on('fixture:change', (_event, value) => stateListener?.(value));
+  ipcMain.on('fixture:subscribed', () => { stateSubscribed = true; });
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   try {
     await app.whenReady();
@@ -69,11 +74,18 @@ async function runActions(uiRoot, resultFile) {
     win.webContents.on('console-message', (_, level, message) => { if (level >= 3) errors.push(message); });
     await win.loadFile(path.join(uiRoot, 'index.html'));
     await js(`window.addEventListener('error', e => window.__errors.push(e.message)); window.addEventListener('unhandledrejection', e => window.__errors.push(String(e.reason))); window.__errors = [];`);
+    for (let i = 0; !stateSubscribed && i < 40; i++) await delay(10);
+    assert.equal(stateSubscribed, true, 'renderer registers the state listener before loading its snapshot');
+    win.webContents.send('fixture:change', { ...structuredClone(fixture), revision: 2, instances: [{ packageId: 'sample', state: 'running' }] });
     const waitFor = async (source, label) => {
       for (let i = 0; i < 80; i++) { if (await js(source)) return; await delay(25); }
       throw new Error(label + ': ' + JSON.stringify(await js('window.__errors')));
     };
     await waitFor(`!!document.querySelector('.package-row')`, 'initial card');
+    await delay(140);
+    assert.match(await js(`document.querySelector('.run-status')?.textContent || ''`), /运行中/, 'a late stale initial snapshot must not replace a newer running-state event: ' + JSON.stringify(await js(`({revision:state.revision,instances:state.instances,status:document.querySelector('.package-row')?.textContent})`)));
+    win.webContents.send('fixture:change', { ...structuredClone(fixture), revision: 3, instances: [] });
+    await waitFor(`!document.querySelector('.run-status')`, 'reset initial running fixture');
     perfBaseline = await js(`(async () => {
       const original = state;
       state = { ...state, packages: Array.from({length:30}, (_,i) => ({...original.packages[0], id:'perf-'+i, name:'Perf package '+i, folder:'D:/Fixture/'+i})), jobs: Array.from({length:2}, (_,i)=>({id:'perf-'+i, action:'update', state:'running', processed:0, message:'Starting'})), transfers: Array.from({length:2}, (_,i)=>({id:'perf-transfer-'+i, packageId:'perf-'+i, packageName:'Perf package '+i, action:'update', mode:'quick', state:'running', total:100, totalBytes:1000000, processed:0, bytes:0, speed:0, events:[]})) };
@@ -322,6 +334,10 @@ async function runActions(uiRoot, resultFile) {
       await waitFor(`!!document.querySelector('#multi-form')`, 'multi form');
       assert.deepEqual(await js(`modal.plan.accounts`), ['account-a', 'account-b'], 'saved accounts are selected by default');
       assert.equal(await js(`document.querySelector('#multi-saves').checked`), true, 'selected accounts use separate saves');
+      await click('[data-act="multi-clear"]');
+      await click('[data-multi-choice="account-b"]');
+      await click('[data-multi-choice="account-a"]');
+      assert.deepEqual(await js(`modal.plan.accounts`), ['account-a', 'account-b'], 'selection order follows the saved account pool');
       await click('[data-act="multi-clear"]');
       const rangeBounds = await js(`(() => { const r = document.querySelector('#multi-count').getBoundingClientRect(); return { x:r.x, y:Math.round(r.y+r.height/2), width:r.width }; })()`);
       const rangePoint = value => ({ x: Math.round(rangeBounds.x + 14 + (rangeBounds.width - 28) * (value - 1) / 7), y: rangeBounds.y });
@@ -778,7 +794,7 @@ test('package actions respond to real Electron clicks without render errors', { 
     const uiRoot = process.env.PACKAGE_ACTIONS_UI_ROOT || path.resolve(__dirname, '../ui');
     await fs.writeFile(path.join(root, 'package.json'), JSON.stringify({ name: 'package-actions-test', version: '1.0.0', main: 'main.cjs' }));
     await fs.writeFile(path.join(root, 'main.cjs'), `(${runActions})(${JSON.stringify(uiRoot)}, ${JSON.stringify(resultFile)});`);
-    await fs.writeFile(path.join(root, 'preload.cjs'), `const {contextBridge,ipcRenderer} = require('electron'); const api = {}; let stateListener; for (const method of ['load','scanDrives','configSearchTables','configSearchQuery','getAccountPassword','multiLaunch','savePackage','saveSettings','prioritizeQueue','readTransferLog','rollback','reorderQueue','reorderPackage','openFolder','update','setAutoUpdate','setAllAutoUpdate','checkPackageUpdates','checkUpdate','downloadUpdate','showDownloadedUpdate','launch','cleanup','repair','pinPackage','checkoutPreset','checkoutPresets','checkoutCustom','chooseFolder','chooseLauncherFile','chooseOfficialGameFile','readLauncherConfig','saveLauncher','scanLocal','scanResources','importScan','importScannedResources','savePrivateProfile','privateStatus','checkPrivate','updatePrivate','startPrivate','openPrivateLogs','openPrivatePipeline','cancel']) api[method] = (...args) => ipcRenderer.invoke('fixture',method,...args); api.onChange = callback => { stateListener=callback; }; ipcRenderer.on('fixture:change',(_,value)=>stateListener?.(value)); for (const name of ['onUpdateProgress','onScanProgress']) api[name] = () => {}; api.windowControls = {}; contextBridge.exposeInMainWorld('packageApp',api);`);
+    await fs.writeFile(path.join(root, 'preload.cjs'), `const {contextBridge,ipcRenderer} = require('electron'); const api = {}; let stateListener; for (const method of ['load','scanDrives','configSearchTables','configSearchQuery','getAccountPassword','multiLaunch','savePackage','saveSettings','prioritizeQueue','readTransferLog','rollback','reorderQueue','reorderPackage','openFolder','update','setAutoUpdate','setAllAutoUpdate','checkPackageUpdates','checkUpdate','downloadUpdate','showDownloadedUpdate','launch','cleanup','repair','pinPackage','checkoutPreset','checkoutPresets','checkoutCustom','chooseFolder','chooseLauncherFile','chooseOfficialGameFile','readLauncherConfig','saveLauncher','scanLocal','scanResources','importScan','importScannedResources','savePrivateProfile','privateStatus','checkPrivate','updatePrivate','startPrivate','openPrivateLogs','openPrivatePipeline','cancel']) api[method] = (...args) => ipcRenderer.invoke('fixture',method,...args); api.onChange = callback => { stateListener=callback; ipcRenderer.send('fixture:subscribed'); }; ipcRenderer.on('fixture:change',(_,value)=>stateListener?.(value)); for (const name of ['onUpdateProgress','onScanProgress']) api[name] = () => {}; api.windowControls = {}; contextBridge.exposeInMainWorld('packageApp',api);`);
     const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
     await promisify(execFile)(require('electron'), ['--no-sandbox', root], { env, windowsHide: true, timeout: 60000 });
     const result = JSON.parse(await fs.readFile(resultFile, 'utf8'));
