@@ -103,7 +103,9 @@ function launcherPublicProfile(profile) {
   } catch { result.currentGameInstalled = false; }
   return result;
 }
-const publicData = () => ({ packages: data.packages.map((item) => ({ ...item, sourceType: itemSourceType(item), checkedOut: Boolean(itemSourceType(item)), metadata: packageMetadata.get(item.id) || null, cleanup: cleanupResults.get(item.id) || null, updateCheck: pendingUpdates.has(item.id) ? { state: 'queued' } : updateChecks.get(item.id) || null })), pendingOrder: autoUpdater.order, queueOrder: [...downloadQueue.order, ...resourceDownloadQueue.order], presets: data.presets.map((preset) => ({ ...preset, checkoutSubpath: preset.kind === 'resource' ? '' : checkoutSubpath(preset) })), accounts: data.accounts.map(({ secret, ...account }) => ({ ...account, hasPassword: Boolean(secret) })), launchers: data.launchers.map(launcherPublicProfile), serverPresets, privateProfiles: Object.fromEntries(privateEnvironments.map((environment) => [environment, privateProfile(environment)])), privateRuntime, privateOutput, svn: Boolean(svnPath), jobs: [...jobs.values()].map(({ child, completion, ...job }) => job), transfers, instances: [...instances.values()], launching: [...launching.keys()], appVersion: app.getVersion(), portableUpdate: Boolean(app.isPackaged && process.env.PORTABLE_EXECUTABLE_FILE), otaUrl: data.otaUrl || '', otaHost: { enabled: Boolean(data.otaHostEnabled), status: otaHost?.status || 'stopped', error: otaHostError, directory: otaHost?.directory || '' }, settings: publicSettings(), launchAtLogin: app.getLoginItemSettings().openAtLogin });
+function loginItemPath() { return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath; }
+function loginItemSettings() { return { path: loginItemPath() }; }
+const publicData = () => ({ packages: data.packages.map((item) => ({ ...item, sourceType: itemSourceType(item), checkedOut: Boolean(itemSourceType(item)), metadata: packageMetadata.get(item.id) || null, cleanup: cleanupResults.get(item.id) || null, updateCheck: pendingUpdates.has(item.id) ? { state: 'queued' } : updateChecks.get(item.id) || null })), pendingOrder: autoUpdater.order, queueOrder: [...downloadQueue.order, ...resourceDownloadQueue.order], presets: data.presets.map((preset) => ({ ...preset, checkoutSubpath: preset.kind === 'resource' ? '' : checkoutSubpath(preset) })), accounts: data.accounts.map(({ secret, ...account }) => ({ ...account, hasPassword: Boolean(secret) })), launchers: data.launchers.map(launcherPublicProfile), serverPresets, privateProfiles: Object.fromEntries(privateEnvironments.map((environment) => [environment, privateProfile(environment)])), privateRuntime, privateOutput, svn: Boolean(svnPath), jobs: [...jobs.values()].map(({ child, completion, ...job }) => job), transfers, instances: [...instances.values()], launching: [...launching.keys()], appVersion: app.getVersion(), portableUpdate: Boolean(app.isPackaged && process.env.PORTABLE_EXECUTABLE_FILE), otaUrl: data.otaUrl || '', otaHost: { enabled: Boolean(data.otaHostEnabled), status: otaHost?.status || 'stopped', error: otaHostError, directory: otaHost?.directory || '' }, settings: publicSettings(), launchAtLogin: app.getLoginItemSettings(loginItemSettings()).openAtLogin });
 function publish() { if (window && !window.isDestroyed()) window.webContents.send('state:changed', publicData()); }
 function log() { schedulePublish(); }
 function showPackageNotification(title, body) {
@@ -201,7 +203,7 @@ function publicSettings() { return normalizeSettings(data.settings); }
 function applyAppSettings(options = {}) {
   applyRuntimeSettings({
     ...options, settings: publicSettings(), nativeTheme, autoUpdater,
-    setLoginItemSettings: (value) => { if (!smoke) app.setLoginItemSettings(value); },
+    setLoginItemSettings: (value) => { if (!smoke) app.setLoginItemSettings({ ...value, ...loginItemSettings() }); },
   });
 }
 function saveData() {

@@ -1,4 +1,4 @@
-﻿:root{font-family:"Microsoft YaHei UI","Segoe UI",sans-serif;font-size:15px;color:#2b2326;background:#fff;--ink:#2b2326;--muted:#706469;--line:#ede3e5;--teal:#c3223b;--teal-dark:#a31930;--teal-soft:#fff0f2;--blue:#a52d42}
+:root{font-family:"Microsoft YaHei UI","Segoe UI",sans-serif;font-size:15px;color:#2b2326;background:#fff;--ink:#2b2326;--muted:#706469;--line:#ede3e5;--teal:#c3223b;--teal-dark:#a31930;--teal-soft:#fff0f2;--blue:#a52d42}
 *{box-sizing:border-box}body{margin:0;min-width:760px}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e9a5b0;outline-offset:2px}
 .shell{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:100vh}.sidebar{display:flex;flex-direction:column;padding:25px 13px 17px;background:#fff;border-right:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;padding:2px 11px 34px;font-size:18px;font-weight:700}.brand-mark{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:7px;background:#be2340;color:#fff;font-size:21px}.brand small{display:block;margin-top:2px;color:#92848a;font-size:10px;font-weight:500;letter-spacing:.05em}.side-label{padding:8px 13px 10px;color:#95868b;font-size:12px}
 .nav{display:flex;align-items:center;width:100%;min-height:43px;gap:11px;margin:2px 0;padding:9px 12px;border:0;border-radius:6px;background:transparent;color:#64575d;text-align:left;font-weight:500}.nav:hover{background:#fff7f8;color:var(--ink)}.nav.active{background:var(--teal-soft);color:var(--teal-dark);font-weight:700}.nav-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;color:#806f75;font-size:16px;line-height:1}.nav.active .nav-icon{color:var(--teal-dark)}.count{margin-left:auto;padding:2px 7px;border-radius:4px;background:#eef2f2;color:#75676c;font-size:11px;font-weight:600}.nav.active .count{background:#f7d7de;color:var(--teal-dark)}.nav-bottom{margin-top:auto;padding-top:13px;border-top:1px solid var(--line)}
@@ -512,29 +512,29 @@ fluent-button.fluent-action[appearance=primary]:hover,.main fluent-button.fluent
 .page-transfers .download-tabs button{height:28px;padding:0 15px;border-radius:9px;background:transparent;font-size:12px}
 .page-transfers .download-tabs button.active{background:var(--surface,#fff);color:var(--teal,#cd4b25);box-shadow:0 1px 4px #1820390a}
 .page-transfers .history-list{gap:12px}
-.current-task{min-width:0;padding:24px 22px 22px;border:1px solid var(--line,#dde2eb);border-radius:13px;background:var(--surface,#fff);color:var(--ink,#243044)}
-.current-task-head{display:flex;align-items:center;gap:22px;margin-bottom:22px}
-.current-task-head>.download-ring{flex:0 0 16px;width:16px;height:16px;margin-left:10px;color:var(--teal,#cd4b25)}
+.current-task{min-width:0;padding:15px 18px 13px;border:1px solid var(--line,#dde2eb);border-radius:13px;background:var(--surface,#fff);color:var(--ink,#243044)}
+.current-task-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.current-task-head>.download-ring{flex:0 0 15px;width:15px;height:15px;margin-left:2px;color:var(--teal,#cd4b25)}
 .current-task-identity{flex:1;min-width:0}
 .current-task-identity>div{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
-.current-task-identity h2{margin:0;font-size:17px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
-.current-task-identity p{overflow:hidden;margin:3px 0 0;color:var(--muted,#7e899c);font-size:11px;line-height:1.6;text-overflow:ellipsis;white-space:nowrap}
+.current-task-identity h2{margin:0;font-size:15px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.current-task-identity p{overflow:hidden;margin:2px 0 0;color:var(--muted,#7e899c);font-size:10px;line-height:1.45;text-overflow:ellipsis;white-space:nowrap}
 .task-mode{padding:3px 9px;border-radius:6px;background:var(--control,#edf0f4);color:var(--muted,#7e899c);font-size:11px;font-weight:600}
 .task-mode.quick{background:#b64b23;color:#fff}.task-mode.stable{background:#2a60ce;color:#fff}
-.current-task-actions{display:flex;align-items:center;gap:15px;flex-shrink:0}
+.current-task-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
 .current-task-state{margin-right:2px;color:var(--teal,#cd4b25);font-size:12px}
-.current-task-actions .btn,.current-task-actions fluent-button{height:32px;min-height:32px;--control-height-medium:32px;border-radius:12px;font-size:12px}
+.current-task-actions .btn,.current-task-actions fluent-button{height:28px;min-height:28px;--control-height-medium:28px;border-radius:9px;font-size:11px}
 .task-cancel{padding:6px 8px;border:0;background:transparent;color:var(--muted,#7e899c);font:inherit;font-size:12px;cursor:pointer}
 .task-cancel:hover{color:#c34228;background:var(--teal-soft,#fff0e9);border-radius:7px}
 .task-cancel:disabled{opacity:.5;cursor:wait}
 .task-cancel:focus-visible{outline:2px solid var(--teal,#cd4b25);outline-offset:3px;border-radius:7px}
-.current-task-metrics{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}
-.current-task-metrics>span{font-weight:600}.current-task-metrics>strong{color:var(--teal,#cd4b25);font-size:14px}
-.current-task .download-bar{height:6px;background:var(--control,#eff1f5)}
+.current-task-metrics{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:12px}
+.current-task-metrics>span{font-weight:600}.current-task-metrics>strong{color:var(--teal,#cd4b25);font-size:12px}
+.current-task .download-bar{height:5px;background:var(--control,#eff1f5)}
 .download-bar.pending i{background:linear-gradient(90deg,transparent,var(--teal,#cd4b25) 45%,var(--teal,#cd4b25) 55%,transparent);animation:task-progress 1.8s linear infinite}
 @keyframes task-progress{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.current-task-size{margin-top:8px;color:var(--muted,#7e899c);font-size:11px}
-.current-task-output{display:flex;justify-content:space-between;gap:24px;margin-top:17px;color:var(--muted,#7e899c);font-size:11px}
+.current-task-size{margin-top:5px;color:var(--muted,#7e899c);font-size:10px}
+.current-task-output{display:flex;justify-content:space-between;gap:18px;margin-top:7px;color:var(--muted,#7e899c);font-size:10px}
 
 /* Package overview: compact rows with a status rail and a quiet commit line. */
 .inventory-page .package-tools{margin-bottom:7px}
@@ -585,7 +585,7 @@ fluent-button.fluent-action[appearance=primary]:hover,.main fluent-button.fluent
 @media(max-width:850px){.inventory-page .package-card-main{padding-inline:15px}.inventory-page .package-heading{flex-wrap:wrap}.inventory-page .package-heading h2{max-width:100%;flex-basis:100%}.inventory-page .build-time-label{margin-left:0}.inventory-page .package-commit-footer,.inventory-page .commit-list{margin-inline:15px}.inventory-page .package-toolbar{align-items:flex-start;flex-wrap:wrap}.inventory-page .package-toolbar .tabs{flex-basis:100%}}
 .current-task-output>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .current-task-output small{flex-shrink:0;font:inherit}
-@media(max-width:1100px){.current-task-head{gap:14px;flex-wrap:wrap}.current-task-identity{min-width:250px}.current-task-actions{margin-left:auto}.current-task{padding:20px}.current-task-head>.download-ring{margin-left:0}}
+@media(max-width:1100px){.current-task-head{gap:10px;flex-wrap:wrap}.current-task-identity{min-width:250px}.current-task-actions{margin-left:auto}.current-task{padding:14px 15px}.current-task-head>.download-ring{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.download-bar.pending i{animation:none}}
 
 @media(forced-colors:active){.multi-range::-webkit-slider-runnable-track{background:Canvas;border:1px solid CanvasText}.multi-range::-webkit-slider-thumb{background:Highlight;border-color:CanvasText}.multi-range-ticks i{background:CanvasText}}
