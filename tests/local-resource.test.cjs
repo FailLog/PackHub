@@ -24,7 +24,7 @@ test('local config directory can be added without SVN and unrelated tables stay 
   const item = await call('package:save', { kind: 'resource', resourceType: 'config', name: '本地配置表', folder });
   assert.equal(item.url, '');
   assert.equal(item.kind, 'resource');
-  const publicItem = call('load').packages[0];
+  const publicItem = (await call('load')).packages[0];
   assert.equal(publicItem.sourceType, 'local');
   assert.equal(publicItem.checkedOut, true);
   assert.deepEqual(await call('config-search:tables', item.id), []);

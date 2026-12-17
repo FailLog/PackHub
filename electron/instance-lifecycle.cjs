@@ -58,14 +58,15 @@ function adoptChildProcesses(processes, packages, instances, existsSync = fs.exi
 
 function discoverInstances(processes, packages, instances, existsSync = fs.existsSync) {
   const packageByExecutable = new Map();
-  const launcherByExecutable = new Map();
   for (const item of packages) {
     if (item.kind === 'resource' || !item.folder || !item.executable) continue;
-    const executable = normalizedExecutable(processExecutableForPackage(item, existsSync));
     const launcher = normalizedExecutable(path.win32.resolve(item.folder, item.executable));
-    if (!packageByExecutable.has(executable)) packageByExecutable.set(executable, item);
-    else packageByExecutable.set(executable, null);
-    if (launcher !== executable && !launcherByExecutable.has(executable)) launcherByExecutable.set(executable, launcher);
+    const game = normalizedExecutable(processExecutableForPackage(item, existsSync));
+    for (const executable of new Set([launcher, game])) {
+      const matches = packageByExecutable.get(executable) || [];
+      matches.push({ item, launcher, game });
+      packageByExecutable.set(executable, matches);
+    }
   }
 
   const found = [];
@@ -74,10 +75,15 @@ function discoverInstances(processes, packages, instances, existsSync = fs.exist
     const pid = Number(process.pid);
     if (!Number.isSafeInteger(pid) || pid <= 0 || seenPids.has(pid)) continue;
     seenPids.add(pid);
-    const item = packageByExecutable.get(normalizedExecutable(process.path));
-    if (!item) continue;
-    const launcherPath = launcherByExecutable.get(normalizedExecutable(process.path));
-    const launcher = launcherPath && (process.ancestors || []).map((ancestor) => processes.find((candidate) => Number(candidate.pid) === ancestor && normalizedExecutable(candidate.path) === launcherPath)).find(Boolean);
+    const matches = packageByExecutable.get(normalizedExecutable(process.path));
+    if (!matches?.length) continue;
+    const candidates = matches.filter(({ item }) => !instances.some((instance) => instance.packageId === item.id && [instance.pid, instance.launcherPid, instance.windowPid].includes(pid) && ['running', 'stopping'].includes(instance.state)));
+    if (!candidates.length) continue;
+    const match = candidates.length === 1 ? candidates[0] : candidates.find(({ item }) => item.id === candidates[0].item.id) || candidates[0];
+    const { item, launcher: launcherPath, game } = match;
+    const isLauncher = normalizedExecutable(process.path) === launcherPath;
+    const launcher = !isLauncher && (process.ancestors || []).map((ancestor) => processes.find((candidate) => Number(candidate.pid) === ancestor && normalizedExecutable(candidate.path) === launcherPath)).find(Boolean);
+    if (isLauncher && game !== launcherPath && processes.some((candidate) => normalizedExecutable(candidate.path) === game && (candidate.ancestors || []).includes(pid))) continue;
 
     const existing = instances.filter((instance) => [instance.pid, instance.launcherPid, instance.windowPid].includes(pid));
     if (existing.some((instance) => ['running', 'stopping'].includes(instance.state))) continue;

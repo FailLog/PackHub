@@ -38,6 +38,26 @@ test('discovers a game after its launcher exits and tracks its actual child PID'
   assert.equal(found[0].processStartedAt, '2026-12-11T03:00:00.000Z');
 });
 
+test('discovers the configured launcher executable when no PM child is observable', () => {
+  const wrapper = 'D:\\Cala\\Trunk\\Dev\\WindowsNoEditor\\Calabiyau.exe';
+  const found = discoverInstances([{ pid: 111, path: wrapper, startedAt: '2026-12-11T03:00:00.000Z' }], [item], [], (file) => file === childExe);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].packageId, 'dev');
+  assert.equal(found[0].pid, 111);
+  assert.equal(found[0].launcherPid, 111);
+});
+
+test('prefers the PM child and avoids counting its wrapper as another running instance', () => {
+  const wrapper = 'D:\\Cala\\Trunk\\Dev\\WindowsNoEditor\\Calabiyau.exe';
+  const processes = [
+    { pid: 111, path: wrapper, startedAt: '2026-12-11T03:00:00.000Z' },
+    { pid: 222, path: childExe, ancestors: [111], startedAt: '2026-12-11T03:00:01.000Z' }
+  ];
+  const found = discoverInstances(processes, [item], [], (file) => file === childExe);
+  assert.deepEqual(found.map((entry) => entry.pid), [222]);
+  assert.equal(found[0].launcherPid, 111);
+});
+
 test('adopts a child into its tracked launcher instead of creating a duplicate', () => {
   const launcher = { id: 'launched', packageId: 'dev', pid: 111, launcherPid: 111, state: 'running' };
   const processes = [{ pid: 222, path: childExe, ancestors: [111], startedAt: '2026-12-11T03:00:00.000Z' }];

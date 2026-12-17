@@ -700,7 +700,7 @@ ipcMain.handle('window:minimize', () => window.minimize());
 ipcMain.handle('window:maximize', () => window.isMaximized() ? window.unmaximize() : window.maximize());
 ipcMain.handle('window:close', () => { if (publicSettings().closeToTray) { window.hide(); return; } quitting = true; window.close(); });
 function register() {
-  ipcMain.handle('load', () => publicData());
+  ipcMain.handle('load', async () => { await discoverPackageProcesses(); return publicData(); });
   const configResource = (id) => {
     const item = data.packages.find((entry) => entry.id === id && entry.kind === 'resource' && entry.resourceType === 'config');
     if (!item || !item.folder || !fs.existsSync(item.folder) || !fs.statSync(item.folder).isDirectory()) throw new Error('请选择可用的配置表资源目录');

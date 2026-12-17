@@ -62,12 +62,12 @@ test('resource SVN checkout, update, persistence and game isolation', { timeout:
     const started = call('preset:checkout', preset.id, target, 'stable');
     assert.equal(evaluate('resourceDownloadQueue.active'), 1);
     assert.equal(evaluate('downloadQueue.active'), 0, 'resource checkout must not occupy a package slot');
-    assert.equal(call('load').jobs.find(job => job.id === started.id)?.action, 'checkout');
-    assert.equal(call('load').transfers.find(transfer => transfer.packageId === started.id)?.state, 'running');
-    assert.notEqual(call('load').packages.find(entry => entry.id === started.id)?.sourceType, 'local', 'an empty checkout folder is not a local resource');
+    assert.equal((await call('load')).jobs.find(job => job.id === started.id)?.action, 'checkout');
+    assert.equal((await call('load')).transfers.find(transfer => transfer.packageId === started.id)?.state, 'running');
+    assert.notEqual((await call('load')).packages.find(entry => entry.id === started.id)?.sourceType, 'local', 'an empty checkout folder is not a local resource');
     const checkout = await evaluate(`jobs.get(${JSON.stringify(started.id)}).completion`);
     assert.equal(checkout.success, true, checkout.message);
-    assert.ok(call('load').transfers.find(transfer => transfer.packageId === started.id)?.processed > 0);
+    assert.ok((await call('load')).transfers.find(transfer => transfer.packageId === started.id)?.processed > 0);
     const overseas = call('preset:save', { ...value, id: undefined, region: 'overseas' });
     const batchRoot = path.join(root, 'batch');
     const batch = call('presets:checkout', [preset.id, overseas.id], batchRoot, 'stable');
@@ -119,7 +119,7 @@ test('resource SVN checkout, update, persistence and game isolation', { timeout:
     evaluate(`jobs.delete(${JSON.stringify(item.id)})`);
     const recognized = await call('package:save', { kind: 'resource', resourceType: 'config', name: '配置表', category: '主干', folder: writer, id: item.id });
     assert.equal(recognized.url, url);
-    assert.equal(call('load').packages.find(entry => entry.id === item.id).sourceType, 'svn');
+    assert.equal((await call('load')).packages.find(entry => entry.id === item.id).sourceType, 'svn');
   } finally {
     for (const timer of timers) clearTimeout(timer);
     // Metadata helpers are real subprocesses; wait for them to finish before
