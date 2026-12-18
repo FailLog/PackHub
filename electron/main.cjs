@@ -1349,7 +1349,7 @@ function register() {
         clearTimeout(timeout);
         const rawStatus = Buffer.concat(output).toString('utf8').trim();
         const windowPid = Number(rawStatus.match(/(?:^|\r?\n)WINDOW_PID=(\d+)/)?.[1]);
-        instance.windowStatus = rawStatus.replace(/(?:^|\r?\n)(?:WINDOW_PID=\d+|LOGIN_CONFIRMED=1|LOGIN_ATTEMPTED=1)/g, '').trim() || (code ? '窗口调整失败' : '窗口已调整');
+        instance.windowStatus = rawStatus.replace(/(?:^|\r?\n)(?:WINDOW_PID=\d+|LOGIN_CONFIRMED=1)/g, '').trim() || (code ? '窗口调整失败' : '窗口已调整');
         if (windowPid) {
           try { claimWindowProcess([...instances.values()], instance, windowPid); }
           catch (error) { instance.windowStatus = error.message; instance.state = 'failed'; }
@@ -1365,7 +1365,6 @@ function register() {
   async function startInstance(item, executable, accountId, slot = null, saveFolder = '') {
     const account = accountId ? required(data.accounts, accountId, '账号') : null;
     const env = { ...process.env };
-    if (account) { env[item.envUser] = account.username; env[item.envPassword] = account.secret ? safeStorage.decryptString(Buffer.from(account.secret, 'base64')) : ''; }
     if (saveFolder) {
       if ([...instances.values()].some((running) => running.saveFolder === saveFolder && ['running', 'stopping'].includes(running.state))) {
         throw new Error('该窗口编号已有运行中的游戏，请更换起始编号或先关闭原实例');
